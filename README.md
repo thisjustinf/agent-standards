@@ -13,6 +13,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 - **Agent & Governance**: Six versioned `SKILL.md` contracts (`adr-author`, `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`, `perf-bisect`); `CODEOWNERS` advisory only (solo maintainer); required status checks gate merges, not approval counts.
 - **Supply-Chain Determinism**: Ecosystem lockfiles (`mise.lock`, language lockfiles), digest-pinned base images, `SOURCE_DATE_EPOCH` reproducible builds, content-addressed cache keys.
 - **Agent & Git Receipts**: `agent-guard.sh` writes versioned JSON+Markdown receipts (touched files, allowlist status, seeds, checks run); linear `main` history; signed release tags.
+- **Tooling**: `standard-version` generates CHANGELOG.md and SemVer tags from Conventional Commits; `scripts/skills.sh` provides status/install/verify for foundation + pstack AI agent skills; `mise run release` automates CHANGELOG + version bump + signed tag.
 
 ## Quick Start
 
