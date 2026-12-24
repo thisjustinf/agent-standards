@@ -16,3 +16,4 @@ pr_contract = { entrypoint = ["bash", "scripts/pr-contract.sh"], timeout = 60 }
 repo_audit = { entrypoint = ["bash", "scripts/repo-audit.sh"], timeout = 60 }
 test = { entrypoint = ["bash", "scripts/test.sh"], timeout = 300 }
 agent_guard = { entrypoint = ["bash", "scripts/agent-guard.sh"], timeout = 60 }
+skills = { entrypoint = ["bash", "scripts/skills.sh"], timeout = 120 }
