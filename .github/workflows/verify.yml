@@ -1,0 +1,47 @@
+name: Verify
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pre-pr:
+    name: mise run pre-pr
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mise
+        run: curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b $HOME/.local/bin && export PATH="$HOME/.local/bin:$PATH"
+      - name: Run pre-pr
+        run: mise run pre-pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  pr-contract:
+    name: mise run pr:contract
+    runs-on: ubuntu-latest
+    needs: pre-pr
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mise
+        run: curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b $HOME/.local/bin && export PATH="$HOME/.local/bin:$PATH"
+      - name: Run pr:contract
+        run: mise run pr:contract -- --title "${{ github.event.pull_request.title }}" --body-file "${{ github.event.pull_request.body }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  repo-audit:
+    name: mise run repo:audit
+    runs-on: ubuntu-latest
+    needs: [pre-pr, pr-contract]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mise
+        run: curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b $HOME/.local/bin && export PATH="$HOME/.local/bin:$PATH"
+      - name: Run repo:audit
+        run: mise run repo:audit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
