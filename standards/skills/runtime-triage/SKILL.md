@@ -1,3 +1,11 @@
+---
+id: runtime-triage
+name: Runtime Triage
+description: Diagnose runtime issues using native collectors and OTel correlation
+disable_model_invocation: true
+version: "0.1.0"
+tags: [diagnostics, debugging, otel]
+---
 # runtime-triage Skill
 
 ## Purpose
@@ -24,12 +32,9 @@ Diagnose runtime issues (crashes, hangs, performance degradation) using native d
 - Missing required correlation data (trace IDs, span IDs) due to misconfigured OTel
 - Attempting to use `/usr/bin/pstack` (not available/portable); this skill uses native collectors only
 
-## Risks
-- Diag bundle must not contain real credentials, tokens, or PII (redaction checked by `diag.sh`)
-- All OTel correlation data must be synthetic or fully redacted
-- No `/usr/bin/pstack` dependency; use native collectors (jcmd, pprof, faulthandler, etc.)
-
 ## Notes
 - Thread/Goroutine/BEAM crash dumps are collected via runtime-native mechanisms only
 - OTel correlation covers in-flight requests at the time of the diagnostic capture
 - Bundles are read-only; upload/copy as needed for investigation without modifying original artifacts
+- No `/usr/bin/pstack` dependency; use native collectors (jcmd, pprof, faulthandler, etc.)
+---

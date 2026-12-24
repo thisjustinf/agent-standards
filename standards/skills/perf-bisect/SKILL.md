@@ -1,3 +1,11 @@
+---
+id: perf-bisect
+name: Perf Bisect
+description: Bisect commits that introduce performance regression with deterministic timing
+disable_model_invocation: true
+version: "0.1.0"
+tags: [performance, bisect, reproducibility]
+---
 # perf-bisect Skill
 
 ## Purpose
@@ -28,3 +36,4 @@ Perform bisection-driven performance regression testing. Bisect commits that int
 - Test suite must be deterministic (shuffled with printed seed, no retries)
 - `TEST_SEED` must be captured from `mise run test` and included in bisect reports
 - Performance tests must not rely on ambient wall-clock time; use injected clock port
+---
