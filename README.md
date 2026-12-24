@@ -1,6 +1,6 @@
 # agent-standards
 
-Versioned, fail-closed, polyglot foundation repo for portfolio repositories targeting various roles:
+Versioned, fail-closed, polyglot foundation repo for portfolio repositories targeting various contexts:
 AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 
 ## Philosophy
