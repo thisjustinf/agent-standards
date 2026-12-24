@@ -1,5 +1,7 @@
-#!/usr/bin/env bash
-# diag - Redacted bundle: collects native thread/goroutine/BEAM dumps + OTel correlation.
+# !/usr/bin/env bash
+
+# diag - Redacted bundle: collects native thread/goroutine/BEAM dumps + OTel correlation
+
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,6 +13,7 @@ BUNDLE_DIR="${ROOT_DIR}/.diag-bundle-$(date +%s)"
 mkdir -p "$BUNDLE_DIR"
 
 # Native thread dump collectors (no pstack)
+
 echo "-> Collecting native thread dumps..."
 if command -v jcmd &>/dev/null; then
   echo "  jcmd available - could collect JVM thread dumps"
@@ -34,6 +37,7 @@ if command -v node &>/dev/null; then
 fi
 
 # OTel correlation metadata
+
 echo "-> Writing OTel correlation manifest..."
 cat > "$BUNDLE_DIR/otel-correlation.json" <<'EOF'
 {
@@ -45,6 +49,7 @@ cat > "$BUNDLE_DIR/otel-correlation.json" <<'EOF'
 EOF
 
 # Redaction check
+
 echo "-> Checking for unredacted secrets in bundle..."
 if grep -ri -E '(sk_live_|api_key|secret[^\s]{20,}|token=[^&\s]+)' "$BUNDLE_DIR" 2>/dev/null | grep -v ".json" >/dev/null; then
   echo "! WARNING: Possible unredacted secrets in bundle directory"

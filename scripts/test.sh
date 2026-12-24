@@ -1,5 +1,6 @@
-#!/usr/bin/env bash
-# test - Shuffled unit/property tests, prints seed, no retries.
+# !/usr/bin/env bash
+
+# test - Shuffled unit/property tests, prints seed, no retries
 
 set -euo pipefail
 

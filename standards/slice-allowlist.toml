@@ -1,0 +1,25 @@
+# slice-allowlist - Per-worktree/writeable path manifest for OpenCode/agent-guard
+# Declares which paths may be written to and which commands may be executed
+# during an OpenCode session. Generated per-worktree or per-slice.
+
+allowed_write_paths = [
+  # Standard repo files that are always allowed
+  "standards/skills/",
+  "standards/configs/",
+  "standards/templates/",
+  "scripts/",
+  "fixtures/",
+  "docs/adr/",
+]
+
+allowed_commands = [
+  "mise",
+  "git",
+  "bash",
+  "python",
+  "npm",
+  "uv",
+]
+
+# Per-slice overrides can be placed in .slice-allowlist.toml at repo root
+# This file takes precedence for the current worktree

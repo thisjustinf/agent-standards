@@ -1,6 +1,8 @@
-#!/usr/bin/env bash
-# pre-pr - PR gate: git hygiene, pr:policy, verify, test, conditional verify-int,
-# agent-guard, evidence block. Ordered, fail-closed. Prints evidence block for PR body.
+# !/usr/bin/env bash
+
+# pre-pr - PR gate: git hygiene, pr:policy, verify, test, conditional verify-int
+
+# agent-guard, evidence block. Ordered, fail-closed. Prints evidence block for PR body
 
 set -euo pipefail
 
@@ -15,9 +17,11 @@ echo "Branch: $BRANCH"
 echo "Base (merge-base with origin/main): $BASE"
 
 # --- 1. Git hygiene ---
+
 echo "-> Git hygiene"
 
 # Branch type check: must match <type>/<slice-or-adr>-<short-slug>
+
 TYPE_PREFIX=$(echo "$BRANCH" | cut -d'/' -f1)
 VALID_TYPES="feat fix docs test refactor chore perf revert adr"
 IS_VALID=false
@@ -34,38 +38,47 @@ if [ "$IS_VALID" = "false" ]; then
 fi
 
 # Not on main
+
 if [ "$BRANCH" = "main" ]; then
   echo "FATAL: Cannot PR from main"
   exit 1
 fi
 
 # Clean working tree (no uncommitted changes)
+
 if ! git diff-index --quiet HEAD --; then
   echo "FATAL: Working tree is not clean (uncommitted changes)"
   exit 1
 fi
 
 # No merge commits since merge-base
+
 if git log --oneline "$BASE"..HEAD | grep -q "^Merge"; then
   echo "FATAL: Branch contains merge commits since merge-base"
   exit 1
 fi
 
 # Not behind origin/main (stale base)
+
 if git log --oneline origin/main..HEAD 2>/dev/null | wc -l | grep -q "[1-9]"; then
   echo "INFO: Branch is behind origin/main; rebase recommended before opening PR"
-  # Don't fail, just inform
+
+# Don't fail, just inform
+
 fi
 
 echo "  Git hygiene passed."
 
 # --- 2. pr:policy diff rules ---
+
 echo "-> pr:policy diff rules vs merge-base $BASE"
 
 # Check for required ADR on policy/tool-pin/dependency changes
+
 CHANGED_FILES=$(git diff --name-only "$BASE" HEAD)
 
 # Example: if policy/tool-pin/fixture changed, require ADR
+
 if echo "$CHANGED_FILES" | grep -qiE "standards/(arch|guard|tool-pins|toolchain)"; then
   echo "  Changed standards rules/fixtures - ADR requirement enforced via pr:contract later"
 fi
@@ -73,6 +86,7 @@ fi
 echo "  pr:policy checks passed."
 
 # --- 3. mise run verify ---
+
 echo "-> mise run verify (fast static only, no unit tests)"
 if ! mise run verify; then
   echo "verify failed - cannot open PR"
@@ -81,6 +95,7 @@ fi
 echo "verify: PASSED."
 
 # --- 4. mise run test ---
+
 echo "-> mise run test (shuffled, prints seed, no retries)"
 if ! mise run test; then
   echo "test failed - cannot open PR"
@@ -89,8 +104,11 @@ fi
 echo "test: PASSED (seed captured)."
 
 # --- 5. Conditional verify-int ---
+
 echo "-> Conditional verify-int check"
+
 # Required when changed paths intersect integration/container paths
+
 CHANGED_INTEGRATION=$(echo "$CHANGED_FILES" | grep -ciE "docker-compose|standards.toml|fixtures/stack|up.sh|down.sh|diag.sh" || true)
 if [ "$CHANGED_INTEGRATION" -gt 0 ]; then
   echo "  Changed paths require verify-int..."
@@ -108,6 +126,7 @@ else
 fi
 
 # --- 6. agent-guard ---
+
 echo "-> agent-guard receipt"
 if ! bash "$SCRIPT_DIR/agent-guard.sh"; then
   echo "agent-guard failed"
@@ -116,6 +135,7 @@ fi
 echo "agent-guard: PASSED."
 
 # --- 7. standards:selftest (if in standards repo or payload changed) ---
+
 echo "-> standards:selftest"
 if [ -f "$STANDARDS_DIR/scripts/standards-selftest.sh" ]; then
   if ! bash "$STANDARDS_DIR/scripts/standards-selftest.sh"; then
@@ -128,6 +148,7 @@ else
 fi
 
 # --- 8. Evidence block output ---
+
 echo "-> Generating evidence block for PR body..."
 EVIDENCE=$(cat <<EOF
 pr-evidence
@@ -143,6 +164,7 @@ EOF
 )
 
 # Print the evidence block - user will paste into PR body
+
 echo "$EVIDENCE"
 
 echo ""

@@ -1,5 +1,7 @@
-#!/usr/bin/env bash
-# up - Compose services with healthchecks and profiles; idempotent.
+# !/usr/bin/env bash
+
+# up - Compose services with healthchecks and profiles; idempotent
+
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

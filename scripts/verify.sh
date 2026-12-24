@@ -1,6 +1,8 @@
-#!/usr/bin/env bash
-# verify - Fast static checks only: format/lint/type + arch + guard + docs + lockfile freshness + codegen zero-diff.
-# No unit tests. Fails closed if any tool/config is missing.
+# !/usr/bin/env bash
+
+# verify - Fast static checks only: format/lint/type + arch + guard + docs + lockfile freshness + codegen zero-diff
+
+# No unit tests. Fails closed if any tool/config is missing
 
 set -euo pipefail
 
@@ -11,6 +13,7 @@ STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 echo "=== verify: fast static checks (no unit tests) ==="
 
 # Shell format/check (shfmt + shellcheck)
+
 echo "-> shellformat/check (shfmt + shellcheck)"
 if command -v shfmt &>/dev/null; then
   SHFMT_RESULT=$(find scripts -name "*.sh" -not -name "*.git*" -exec shfmt -d {} \; 2>&1 || true)
@@ -28,6 +31,7 @@ if command -v shellcheck &>/dev/null; then
 fi
 
 # pnpm lockfile freshness (TypeScript)
+
 if [ -f "$ROOT_DIR/package.json" ]; then
   echo "-> pnpm lockfile freshness check"
   if command -v pnpm &>/dev/null; then
@@ -43,6 +47,7 @@ if [ -f "$ROOT_DIR/package.json" ]; then
 fi
 
 # uv lockfile freshness (Python)
+
 if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/uv.lock" ]; then
   echo "-> uv lockfile freshness check"
   if command -v uv &>/dev/null; then
@@ -58,6 +63,7 @@ if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/uv.lock" ]; then
 fi
 
 # TypeScript checks (if applicable)
+
 if [ -f "$ROOT_DIR/package.json" ] && grep -i '"typescript"' "$ROOT_DIR/package.json" >/dev/null 2>&1; then
   echo "-> tsc --noEmit"
   if npx tsc --noEmit 2>&1; then
@@ -69,6 +75,7 @@ if [ -f "$ROOT_DIR/package.json" ] && grep -i '"typescript"' "$ROOT_DIR/package.
 fi
 
 # Python checks (if applicable)
+
 if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/requirements*.txt" ]; then
   echo "-> ruff format/check"
   if command -v ruff &>/dev/null; then
@@ -90,6 +97,7 @@ if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/requirements*.txt" ]; th
 fi
 
 # Architecture checks
+
 echo "-> arch policy"
 if [ -f "$STANDARDS_DIR/arch/policy.toml" ]; then
   if [ -f "$SCRIPT_DIR/arch.sh" ]; then
@@ -106,6 +114,7 @@ else
 fi
 
 # Guard / anti-pattern checks
+
 echo "-> guard anti-patterns"
 if [ -f "$STANDARDS_DIR/guard/policy.toml" ]; then
   if ! bash "$SCRIPT_DIR/guard.sh"; then
@@ -117,6 +126,7 @@ else
 fi
 
 # Docs checks
+
 echo "-> docs checks"
 if [ -f "$STANDARDS_DIR/scripts/check-docs.sh" ]; then
   if ! bash "$STANDARDS_DIR/scripts/check-docs.sh"; then

@@ -1,0 +1,30 @@
+# cargo-deny configuration for Rust - agent-standards
+
+# License, advisory, and duplicate crate checks
+
+[tool.cargo-deny]
+
+# Advisory database checks (cargo-audit advisories)
+
+advisory = "2024-01-01"  # check from this date
+
+# License checks
+
+license {
+
+# Allow commonly permissive licenses
+
+  allow = ["MIT", "Apache-2.0", "BSD-3-Clause"]
+
+# Disallow disallowed licenses
+
+  deny = ["GPL-3.0", "AGPL-3.0"]
+}
+
+# Duplicate crate checks
+
+duplicate = "warn"
+
+# warn on vulnerabilities
+
+warn-on-vulnerability = true

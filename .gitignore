@@ -1,14 +1,18 @@
-#mise lockfile
+# mise lockfile
+
 .mise.lock
 
-#standards lockfile
+# standards lockfile
+
 .standards/mise.lock
 
-#generated code
+# generated code
+
 generated/
 
-#lockfiles
+# lockfiles
+
 mise.lock
 .standards/mise.lock
 
-#todo: add other generated/derived files later
+# todo: add other generated/derived files later

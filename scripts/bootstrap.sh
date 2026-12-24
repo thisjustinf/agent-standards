@@ -1,5 +1,7 @@
-#!/usr/bin/env bash
+# !/usr/bin/env bash
+
 # bootstrap - Install pinned tools, init/verify .standards pin, restore deps
+
 set -euo pipefail
 
 STANDARDS_DIR="${STANDARDS_DIR:-$(cd "$(dirname "$0")/.." && pwd)/.standards}"
