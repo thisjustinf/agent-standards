@@ -1,6 +1,6 @@
 # agent-standards: Agents
 
-This repository is the shared foundation for portfolio repos targeting high-demand roles:
+This repository is the shared foundation for portfolio repos targeting various roles:
 AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 
 ## Guidelines for Agents
