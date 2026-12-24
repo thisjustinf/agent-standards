@@ -1,0 +1,8 @@
+# SSH allowed signers for release tags
+# Format: one key fingerprint per line
+# Generated from: ssh-keygen -l -E sha256 -f <key-file>
+# This file is advisory for the solo maintainer; branch protection requires
+# status checks (verify, test, pr:contract, repo:audit), not approval counts.
+
+# Example entry (replace with actual fingerprint):
+# 256 SHA256:abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890 user@host

@@ -1,6 +1,8 @@
-#!/usr/bin/env bash
-# repo:audit - Linear main history + signed release tag verification;
-# CODEOWNERS advisory for /standards/, /mise.toml/, /docs/adr/.
+# !/usr/bin/env bash
+
+# repo:audit - Linear main history + signed release tag verification
+
+# CODEOWNERS advisory for /standards/, /mise.toml/, /docs/adr/
 
 set -euo pipefail
 
@@ -10,6 +12,7 @@ STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 echo "=== repo:audit ==="
 
 # Linear main history check
+
 echo "-> Checking linear main history (no merge commits on main)..."
 if git -C "$ROOT_DIR" log --oneline --merges origin/main 2>/dev/null | grep -q "."; then
   echo "  FAIL: Merge commits found on origin/main"
@@ -19,6 +22,7 @@ else
 fi
 
 # Signed tag verification
+
 echo "-> Checking signed release tags..."
 TAGS=$(git -C "$ROOT_DIR" tag -l --sort=-version:refname 2>/dev/null || true)
 if [ -z "$TAGS" ]; then
@@ -34,6 +38,7 @@ else
 fi
 
 # CODEOWNERS advisory check
+
 echo "-> Checking CODEOWNERS ownership routing..."
 CODEOWNERS_FILE="$ROOT_DIR/.github/CODEOWNERS"
 if [ -f "$CODEOWNERS_FILE" ]; then
@@ -50,6 +55,7 @@ else
 fi
 
 # Allow signers file check
+
 ALLOWED_SIGNERS="$ROOT_DIR/.github/allowed_signers"
 if [ -f "$ALLOWED_SIGNERS" ]; then
   echo "-> Checking .github/allowed_signers..."

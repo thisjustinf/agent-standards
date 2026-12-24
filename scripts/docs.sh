@@ -1,7 +1,10 @@
-#!/usr/bin/env bash
-# docs - markdownlint-cli2, lychee offline (default), path/task/ADR reference checks,
-# bidirectional Supersedes/Superseded-by link checks.
-# Offline-first; online only when STANDARDS_DOCS_ONLINE=1.
+# !/usr/bin/env bash
+
+# docs - markdownlint-cli2, lychee offline (default), path/task/ADR reference checks
+
+# bidirectional Supersedes/Superseded-by link checks
+
+# Offline-first; online only when STANDARDS_DOCS_ONLINE=1
 
 set -euo pipefail
 
@@ -12,6 +15,7 @@ STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 echo "=== docs: documentation drift checks ==="
 
 # markdownlint-cli2
+
 if command -v markdownlint-cli2 &>/dev/null; then
   echo "-> markdownlint-cli2 on all repo .md files"
   if ! markdownlint-cli2 "$ROOT_DIR" --fix 2>&1 | grep -q "No issues found"; then
@@ -24,6 +28,7 @@ else
 fi
 
 # lychee offline link check
+
 if command -v lychee &>/dev/null; then
   echo "-> lychee offline link check"
   if [ "${STANDARDS_DOCS_ONLINE:-0}" = "1" ]; then
@@ -45,6 +50,7 @@ else
 fi
 
 # Path and task reference checks
+
 echo "-> Checking docs reference mise run tasks exist..."
 for task in bootstrap verify verify-int arch guard docs diag up down pre-pr standards:selftest pr:contract repo:audit test agent-guard; do
   if ! mise run "$task" --help >/dev/null 2>&1; then
@@ -55,6 +61,7 @@ done
 echo "All referenced mise tasks exist."
 
 # ADR Supersedes/Superseded-by bidirectional link check
+
 echo "-> Checking ADR supersession links..."
 ADR_DIR="${STANDARDS_DIR}/docs/adr"
 if [ -d "$ADR_DIR" ]; then

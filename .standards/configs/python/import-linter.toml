@@ -1,0 +1,27 @@
+# import-linter configuration for agent-standards Python project
+
+# Enforces layering, forbidden imports, and acyclic sibling modules
+
+[importlinter]
+root_package = agent_standards
+
+[importlinter:contract:layers]
+
+# Higher layers may depend on lower layers, but not vice versa
+
+type = layers
+layers = agent_standards.high agent_standards.medium agent_standards.low
+
+[importlinter:contract:forbidden]
+
+# These modules must never import each other
+
+type = forbidden
+modules = [agent_standards.high.module_a, agent_standards.high.module_b]
+
+[importlinter:contract:independence]
+
+# These modules must not import each other
+
+type = independence
+modules = [agent_standards.medium.module_x, agent_standards.medium.module_y]

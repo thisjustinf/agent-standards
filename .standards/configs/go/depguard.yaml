@@ -1,0 +1,16 @@
+# depguard configuration for Go - agent-standards
+
+# Per-package import deny lists
+
+package(
+  include:pattern: "*"
+  deny(
+    include:pattern: "*"
+    # Disallow database imports in domain layer
+    blamer: "depguard"
+    # Example: disallow sql imports in domain
+    # rules:
+    #   - pattern: "github.com/*/sql"
+    #     action: deny
+  )
+)

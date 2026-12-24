@@ -6,6 +6,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 ## Guidelines for Agents
 
 ### 1. Workflow
+
 - All work occurs on short-lived branches: `<type>/<slice-or-adr>-<short-slug>`
   (type ∈ {feat, fix, docs, test, refactor, chore, perf, revert, adr}).
 - One slice or ADR per PR; no mixed feature + refactor.
@@ -19,6 +20,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
   (See the canonical PII/secrets rule in REVIEW.md.)
 
 ### 2. Code Quality Gates
+
 - `mise run verify` runs fast static checks only (format/lint/type, arch, guard, docs).
 - `mise run test` runs shuffled unit/property tests; seed printed for reproducibility.
 - `mise run guard` runs anti-pattern/secret-PII scans; suppression directives require ADR exception.
@@ -28,12 +30,14 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
   conditional verify-int, agent-guard, evidence block).
 
 ### 3. Recovery
+
 - Revert-first: if a PR introduces a regression, `git revert <commit>` and push the revert.
 - Do not attempt to "fix forward" on the same branch; revert, then create a new PR.
 - Branch protection requires `verify` + `test` + `pr:contract` status checks;
   CODEOWNERS is advisory for the sole maintainer.
 
 ### 4. Standards Consumption
+
 - Consuming repos mount `standards/` at `.standards/` via git submodule pinned to a SemVer tag,
   or via pinned sync snapshot.
 - Every consuming repo must have its own `mise.toml`, `AGENTS.md`, `REVIEW.md`,
@@ -42,6 +46,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
   and high fan-in hubs (>8 incoming edges) are forbidden without an ADR exception.
 
 ### 5. Skills
+
 - Core reusable skills live in `standards/skills/SKILL.md`:
   `adr-author`, `spec-to-slices`, `diff-audit`, `runtime-triage`,
   `incident-postmortem`, `perf-bisect`.
@@ -49,10 +54,12 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 - Before requesting review, run `diff-audit` skill and `mise run agent-guard`.
 
 ### 6. Diagnostics
+
 - `mise run diag` produces a redacted bundle with native collectors (no `/usr/bin/pstack`).
 - OTel correlation included; redaction of credentials/tokens/PII explicit.
 
 ### 7. Release & Pinning
+
 - Releases via immutable SemVer tags on `main`; tags SSH-signed.
 - Consumers pin to a release tag at `.standards/`; never track `main` directly.
 - Digest-pinned base images in all Dockerfiles; `SOURCE_DATE_EPOCH` for reproducibility.

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/konsist",
+  "name": "agent-standards-kotlin",
+  "modules": {
+    "production": ["com.example.*"],
+    "test": ["com.example.*"]
+  },
+  "rules": [
+    {
+      "name": "no-cycles",
+      "assert": "noCycles",
+      "config": {}
+    },
+    {
+      "name": "layered-architecture",
+      "assert": "layeredArchitecture",
+      "config": {
+        "layers": {
+          "domain": ["com.example.domain.*"],
+          "application": ["com.example.application.*"],
+          "infrastructure": ["com.example.infrastructure.*"]
+        }
+      }
+    },
+    {
+      "name": "no-low-level-in-domain",
+      "assert": "noLowLevelInDomain",
+      "config": {
+        "lowLevelModules": ["com.example.infrastructure.*"],
+        "highLevelModules": ["com.example.domain.*"]
+      }
+    }
+  ]
+}

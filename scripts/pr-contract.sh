@@ -1,5 +1,6 @@
-#!/usr/bin/env bash
-# pr:contract - Validate PR title (Conventional Commits) and body sections.
+# !/usr/bin/env bash
+
+# pr:contract - Validate PR title (Conventional Commits) and body sections
 
 set -euo pipefail
 
@@ -46,6 +47,7 @@ BODY=$(cat "$BODY_FILE")
 echo "=== pr:contract validation ==="
 
 # Conventional Commits title validation
+
 TITLE_TRIMMED=$(echo "$TITLE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
 if ! echo "$TITLE_TRIMMED" | grep -qP '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_./-]*\))?!?: .+$'; then
@@ -79,6 +81,7 @@ fi
 echo "  Title (Conventional Commits): OK"
 
 # Required body sections
+
 HAS_REF=false
 HAS_ADR=false
 HAS_NO_ADR=false

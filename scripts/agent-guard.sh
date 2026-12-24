@@ -1,5 +1,6 @@
-#!/usr/bin/env bash
-# agent-guard - Write versioned JSON + Markdown receipt (touched files, allowlist, seeds, checks run).
+# !/usr/bin/env bash
+
+# agent-guard - Write versioned JSON + Markdown receipt (touched files, allowlist, seeds, checks run)
 
 set -euo pipefail
 
@@ -44,12 +45,13 @@ cat > "$RECEIPT_DIR/receipt.json" <<EOF
 EOF
 
 cat > "$RECEIPT_DIR/receipt.md" <<EOF
+
 # agent-guard Receipt
 
 **Generated:** $TIMESTAMP
 
 - **Root directory:** $ROOT_DIR
-- **Touched files:** 
+- **Touched files:**
   $(echo "$TOUCHED_FILES" | while read f; do echo "  - $f"; done)
 - **Allowlist status:** $ALLOWLIST_STATUS
 - **Test seed:** $TEST_SEED

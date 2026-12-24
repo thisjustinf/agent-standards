@@ -1,12 +1,16 @@
 # standards.toml - Core descriptor for the standards payload
-# Languages, layers, paths, compose profiles
 
 [project]
 name = "agent-standards"
 version = "0.1.0"
 
-# Detected languages (populated by tooling)
-# languages = ["typescript", "python", "go", "rust", "kotlin", "elixir"]
+# Docker configuration
+docker = {
+  base_image = "distroless"
+  requires_digest = true
+  # SOURCE_DATE_EPOCH support for reproducible builds
+  source_date_epoch = true
+}
 
 # Bounded contexts / layers
 # layers = ["interface", "application", "domain"]
@@ -19,6 +23,3 @@ version = "0.1.0"
 
 # Codegen configuration
 # codegen = { check = true, dir = "generated/" }
-
-# Docker configuration
-# docker = { base_image = "distroless", requires_digest = true }

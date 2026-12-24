@@ -1,5 +1,7 @@
-#!/usr/bin/env bash
-# down - Stop and remove compose services; idempotent.
+# !/usr/bin/env bash
+
+# down - Stop and remove compose services; idempotent
+
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

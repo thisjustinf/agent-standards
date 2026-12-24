@@ -1,5 +1,6 @@
-#!/usr/bin/env bash
-# standards-selftest - Remove each required file/task in a temp copy and assert non-zero exit.
+# !/usr/bin/env bash
+
+# standards-selftest - Remove each required file/task in a temp copy and assert non-zero exit
 
 set -euo pipefail
 
@@ -9,6 +10,7 @@ STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 echo "=== standards:selftest ==="
 
 # Test 1: missing mise.toml
+
 echo "Test 1: missing mise.toml..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -23,6 +25,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 2: missing scripts/verify.sh
+
 echo "Test 2: missing scripts/verify.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -37,6 +40,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 3: missing scripts/arch.sh
+
 echo "Test 3: missing scripts/arch.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -51,6 +55,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 4: missing scripts/guard.sh
+
 echo "Test 4: missing scripts/guard.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -65,6 +70,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 5: missing scripts/docs.sh
+
 echo "Test 5: missing scripts/docs.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -79,6 +85,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 6: missing AGENTS.md
+
 echo "Test 6: missing AGENTS.md..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -93,6 +100,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 7: missing REVIEW.md
+
 echo "Test 7: missing REVIEW.md..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -107,6 +115,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 8: missing standards/arch/policy.toml
+
 echo "Test 8: missing standards/arch/policy.toml..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
@@ -121,6 +130,7 @@ fi
 rm -rf "$tmpdir"
 
 # Test 9: missing .github/workflows/verify.yml
+
 echo "Test 9: missing .github/workflows/verify.yml..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"

@@ -1,6 +1,8 @@
-#!/usr/bin/env bash
-# verify-integration - Integration/chaos suite via compose profiles.
-# Runs offline against pinned record/replay fixtures; fails if Docker absent.
+# !/usr/bin/env bash
+
+# verify-integration - Integration/chaos suite via compose profiles
+
+# Runs offline against pinned record/replay fixtures; fails if Docker absent
 
 set -euo pipefail
 

@@ -1,0 +1,6 @@
+{
+  "generated_at": "$(date -u --iso-8601=seconds)",
+  "bundle_dir": "$BUNDLE_DIR",
+  "notes": "OTel trace/span correlation keys; redacted PII/credentials. See README for collection method.",
+  "redaction": "All credentials, tokens, and PII have been removed. Synthetic values used where applicable."
+}
