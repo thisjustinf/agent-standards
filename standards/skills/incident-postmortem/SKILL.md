@@ -1,3 +1,11 @@
+---
+id: incident-postmortem
+name: Incident Postmortem
+description: Structure and run a post-mortem incident investigation
+disable_model_invocation: true
+version: "0.1.0"
+tags: [incident, postmortem, root-cause]
+---
 # incident-postmortem Skill
 
 ## Purpose
@@ -28,3 +36,4 @@ Structure and run a post-mortem investigation for production incidents, ensuring
 - All action items with code/data changes must have a corresponding rollback/repin plan
 - Incident post-mortems must reference the ADRs that were violated or confirmed
 - Quarantine entries must have issue links and reasons; no automatic expiry, but expired entries fail `guard`
+---

@@ -1,3 +1,11 @@
+---
+id: diff-audit
+name: Diff Audit
+description: Audit git diffs for architecture violations, PII leaks, and policy compliance
+disable_model_invocation: true
+version: "0.1.0"
+tags: [architecture, audit, compliance]
+---
 # diff-audit Skill
 
 ## Purpose
@@ -26,3 +34,4 @@ Audit the difference between two git revisions (or between working tree and base
 - The `diff-audit` skill works in tandem with `pr:contract` to validate PR bodies
 - All suppression directives must have an accompanying ADR exception reference
 - Lockfile changes are tracked and must be justified in PR body (Risk & rollback section)
+---

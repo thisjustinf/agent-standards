@@ -1,3 +1,11 @@
+---
+id: spec-to-slices
+name: Spec to Slices
+description: Convert a specification into implementation slices with layer boundaries
+disable_model_invocation: true
+version: "0.1.0"
+tags: [architecture, slicing, specification]
+---
 # spec-to-slices Skill
 
 ## Purpose
@@ -26,3 +34,4 @@ Convert a high-level specification or requirements document into a set of implem
 - Slices should follow the layer direction: domain has no framework/IO imports; application imports domain only; interface imports application only
 - Each slice should have a clear public export boundary (no internal-details leakage)
 - Consuming repos inherit these slice definitions via `.standards/` submodule or sync
+---
