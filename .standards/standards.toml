@@ -23,3 +23,11 @@ docker = {
 
 # Codegen configuration
 # codegen = { check = true, dir = "generated/" }
+
+# Scripts - available at .standards/scripts/
+# Portfolio repos can invoke tasks via: mise run -SCRIPTS_DIR=.standards/scripts <task>
+# Or source scripts directly: source .standards/scripts/<task>.sh
+
+# Task availability (matching root mise.toml tasks):
+# bootstrap, verify, verify-int, arch, guard, docs, diag, up, down,
+# pre-pr, standards_selftest, pr_contract, repo_audit, test, agent_guard, skills

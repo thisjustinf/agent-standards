@@ -1,3 +1,24 @@
 # task-pins - Pinned task dependencies for .standards
 
 # keep in sync with standards/toolchain/tool-pins.toml
+
+# Scripts directory - available at .standards/scripts/
+# Portfolio repos can run: mise run -config .standards/scripts/... or source the scripts directly
+
+# Task entrypoints (copy from root scripts/ or install viamise)
+# bootstrap    - Initialize .standards, validate required files
+# verify       - Fast static checks only (no unit tests)
+# verify-int   - Integration/chaos (requires Docker)
+# arch         - Architecture policy checks
+# guard        - Anti-pattern + secret/PII scans
+# docs         - markdownlint, lychee offline, ADR links
+# diag         - Redacted diagnostics bundle
+# up           - compose with healthchecks, idempotent
+# down         - Stop compose, idempotent
+# pre-pr       - Full PR gate (git hygiene + verify + test + guard + evidence)
+# standards_selftest - Prove policy holds for current state
+# pr_contract  - Conventional Commits title validation
+# repo_audit   - Linear main history, signed tag verification
+# test         - Shuffled unit/property tests with seed print
+# agent_guard  - Versioned JSON + Markdown receipt
+# skills       - Install/verify foundation + pstack skills
