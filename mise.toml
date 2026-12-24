@@ -1,19 +1,16 @@
-version = "v1.54.0"
-
-[tool.mise.tasks]
-bootstrap = { entrypoint = ["bash", "scripts/bootstrap.sh"], timeout = 120 }
-verify = { entrypoint = ["bash", "scripts/verify.sh"], timeout = 300 }
-verify-int = { entrypoint = ["bash", "scripts/verify-integration.sh"], timeout = 600 }
-arch = { entrypoint = ["bash", "scripts/arch.sh"], timeout = 120 }
-guard = { entrypoint = ["bash", "scripts/guard.sh"], timeout = 120 }
-docs = { entrypoint = ["bash", "scripts/docs.sh"], timeout = 120 }
-diag = { entrypoint = ["bash", "scripts/diag.sh"], timeout = 120 }
-up = { entrypoint = ["bash", "scripts/up.sh"], timeout = 300 }
-down = { entrypoint = ["bash", "scripts/down.sh"], timeout = 120 }
-pre-pr = { entrypoint = ["bash", "scripts/pre-pr.sh"], timeout = 600 }
-standards_selftest = { entrypoint = ["bash", "scripts/standards-selftest.sh"], timeout = 300 }
-pr_contract = { entrypoint = ["bash", "scripts/pr-contract.sh"], timeout = 60 }
-repo_audit = { entrypoint = ["bash", "scripts/repo-audit.sh"], timeout = 60 }
-test = { entrypoint = ["bash", "scripts/test.sh"], timeout = 300 }
-agent_guard = { entrypoint = ["bash", "scripts/agent-guard.sh"], timeout = 60 }
-skills = { entrypoint = ["bash", "scripts/skills.sh"], timeout = 120 }
+[tasks]
+pre-pr = "bash scripts/pre-pr.sh"
+verify = "bash scripts/verify.sh"
+verify-int = "bash scripts/verify-integration.sh"
+arch = "bash scripts/arch.sh"
+guard = "bash scripts/guard.sh"
+docs = "bash scripts/docs.sh"
+diag = "bash scripts/diag.sh"
+up = "bash scripts/up.sh"
+down = "bash scripts/down.sh"
+standards_selftest = "bash scripts/standards-selftest.sh"
+pr_contract = "bash scripts/pr-contract.sh"
+repo_audit = "bash scripts/repo-audit.sh"
+test = "bash scripts/test.sh"
+agent_guard = "bash scripts/agent-guard.sh"
+skills = "bash scripts/skills.sh"
