@@ -1,0 +1,24 @@
+# standards.toml - Core descriptor for the standards payload
+# Languages, layers, paths, compose profiles
+
+[project]
+name = "agent-standards"
+version = "0.1.0"
+
+# Detected languages (populated by tooling)
+# languages = ["typescript", "python", "go", "rust", "kotlin", "elixir"]
+
+# Bounded contexts / layers
+# layers = ["interface", "application", "domain"]
+
+# Forbidden path/package segments (require ADR exception)
+# forbidden_segments = ["utils", "helpers", "common", "misc", "shared"]
+
+# Integration/container paths that trigger verify-int
+# integration_paths = ["docker-compose.yml", "fixtures/stack"]
+
+# Codegen configuration
+# codegen = { check = true, dir = "generated/" }
+
+# Docker configuration
+# docker = { base_image = "distroless", requires_digest = true }

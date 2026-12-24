@@ -1,0 +1,18 @@
+# arch/policy.toml - Architecture policy for the standards payload
+
+# Forbidden path segments (case-insensitive exact match)
+# Requires ADR exception if violated
+forbidden_segments = ["utils", "helpers", "common", "misc", "shared"]
+
+# Fan-in limit: max incoming module edges per package
+fan_in_limit = 8
+
+# Layer direction: interface -> application -> domain
+# domain may import infrastructure; no upward imports allowed
+
+# Cross-context import restrictions
+# No deep imports across context boundaries without going through public API
+
+# Fan-in exceptions (ADR-referenced)
+# [exceptions]
+#   utils = "ADR-001: legacy integration module"

@@ -1,0 +1,14 @@
+#mise lockfile
+.mise.lock
+
+#standards lockfile
+.standards/mise.lock
+
+#generated code
+generated/
+
+#lockfiles
+mise.lock
+.standards/mise.lock
+
+#todo: add other generated/derived files later
