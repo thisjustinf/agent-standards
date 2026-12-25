@@ -34,9 +34,14 @@ jobs:
       - name: Checkout (SHA-256 aware)
         env:
           REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_HEAD_REF: ${{ github.head_ref }}
         run: |
           git clone --no-checkout https://github.com/${{ github.repository }} .
-          git checkout "${REF_SHA}"
+          if [ -n "${PR_HEAD_REF}" ]; then
+            git checkout -b "${PR_HEAD_REF}" "${REF_SHA}"
+          else
+            git checkout "${REF_SHA}"
+          fi
       - name: Install mise
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
@@ -54,9 +59,14 @@ jobs:
       - name: Checkout (SHA-256 aware)
         env:
           REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_HEAD_REF: ${{ github.head_ref }}
         run: |
           git clone --no-checkout https://github.com/${{ github.repository }} .
-          git checkout "${REF_SHA}"
+          if [ -n "${PR_HEAD_REF}" ]; then
+            git checkout -b "${PR_HEAD_REF}" "${REF_SHA}"
+          else
+            git checkout "${REF_SHA}"
+          fi
       - name: Install mise
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
@@ -75,9 +85,14 @@ jobs:
       - name: Checkout (SHA-256 aware)
         env:
           REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_HEAD_REF: ${{ github.head_ref }}
         run: |
           git clone --no-checkout https://github.com/${{ github.repository }} .
-          git checkout "${REF_SHA}"
+          if [ -n "${PR_HEAD_REF}" ]; then
+            git checkout -b "${PR_HEAD_REF}" "${REF_SHA}"
+          else
+            git checkout "${REF_SHA}"
+          fi
       - name: Install mise
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
@@ -99,9 +114,14 @@ jobs:
       - name: Checkout (SHA-256 aware)
         env:
           REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_HEAD_REF: ${{ github.head_ref }}
         run: |
           git clone --no-checkout https://github.com/${{ github.repository }} .
-          git checkout "${REF_SHA}"
+          if [ -n "${PR_HEAD_REF}" ]; then
+            git checkout -b "${PR_HEAD_REF}" "${REF_SHA}"
+          else
+            git checkout "${REF_SHA}"
+          fi
       - name: Install mise
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
