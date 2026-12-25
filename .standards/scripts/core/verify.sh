@@ -22,7 +22,10 @@ echo "=== verify: fast static checks (no unit tests) ==="
 
 echo "-> shellformat/check (shfmt + shellcheck)"
 if command -v shfmt &>/dev/null; then
-	SHFMT_RESULT=$(find scripts -name "*.sh" -not -name "*.git*" -exec shfmt -d {} \; 2>&1 || true)
+	SHFMT_RESULT=$({
+		[ -d scripts ] && find scripts -name "*.sh"
+		find .standards/scripts -name "*.sh" 2>/dev/null
+	} | sort -u | xargs -r shfmt -d 2>&1 || true)
 	if [ -n "$SHFMT_RESULT" ]; then
 		echo "shfmt issues found:"
 		echo "$SHFMT_RESULT"

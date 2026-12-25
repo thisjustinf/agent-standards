@@ -8,6 +8,15 @@ ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_
 
 echo "=== test: shuffled unit/property tests ==="
 
+if [ -f "$ROOT_DIR/tests/consumer-smoke.sh" ]; then
+	echo "-> Running consumer smoke test (tests/consumer-smoke.sh)..."
+	if ! bash "$ROOT_DIR/tests/consumer-smoke.sh"; then
+		echo "consumer-smoke failed"
+		exit 1
+	fi
+	echo "consumer-smoke: PASSED"
+fi
+
 if [ -f "$ROOT_DIR/pyproject.toml" ] && command -v python &>/dev/null; then
 	echo "-> Running Python tests with pytest (shuffled, seed printed, no retries)..."
 	SEED=$(python -c "import random, sys; random.seed(); print(random.getrandbits(64))" 2>/dev/null)
