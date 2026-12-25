@@ -15,4 +15,4 @@ Missing tools/rules and relaxed baselines must fail closed; deviations allowed o
 - **Good**: Fail-closed guarantees, deviations are visible and documented
 - **Bad**: Requires discipline to add ADRs for legitimate exceptions; no "quiet" relaxations
 
-**Related**: `scripts/verify.sh`, `scripts/guard.sh`, `pr:contract`, `standards:selftest`
+**Related**: `scripts/core/verify.sh`, `scripts/core/guard.sh`, `pr_contract`, `standards_selftest`

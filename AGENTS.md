@@ -27,19 +27,20 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 - `mise run arch` runs architecture policy checks.
 - `mise run docs` runs markdownlint, lychee offline, path/task/ADR reference checks.
 - `mise run pre-pr` orchestrates the full gate (git hygiene, pr:policy, verify, test,
-  conditional verify-int, agent-guard, evidence block).
+  conditional verify-int, agent_guard, evidence block).
 
 ### 3. Recovery
 
 - Revert-first: if a PR introduces a regression, `git revert <commit>` and push the revert.
 - Do not attempt to "fix forward" on the same branch; revert, then create a new PR.
-- Branch protection requires `verify` + `test` + `pr_contract` status checks;
-  CODEOWNERS is advisory for the sole maintainer.
+- Required status checks mirror `.github/workflows/verify.yml`: `verify` on push to `main`;
+  `pre-pr` (includes `test`), `pr_contract`, `repo_audit` on PRs.
+  No CODEOWNERS approval requirement (solo maintainer).
 
 ### 4. Standards Consumption
 
-- Consuming repos mount `standards/` at `.standards/` via git submodule pinned to a SemVer tag,
-  or via pinned sync snapshot.
+- Consuming repos vendor this repo's `.standards/` payload at their own `.standards/` via git
+  submodule pinned to a SemVer tag, or via pinned sync snapshot of the `.standards/` directory.
 - Every consuming repo must have its own `mise.toml`, `AGENTS.md`, `REVIEW.md`,
   `docs/adr/`, and `.github/workflows/verify.yml` that call `mise run verify` (identical tasks).
 - Dependency cycles, grab-bag modules (`utils`, `helpers`, `common`, `misc`, `shared`),
@@ -47,7 +48,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 
 ### 5. Skills
 
-- Core reusable skills live in `standards/skills/SKILL.md`:
+- Core reusable skills live in `standards/skills/<name>/SKILL.md`:
   `adr-author`, `spec-to-slices`, `diff-audit`, `runtime-triage`,
   `incident-postmortem`, `perf-bisect`.
 - Each skill has a versioned `SKILL.md`; consumers inherit these.
