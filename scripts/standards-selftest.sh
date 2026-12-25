@@ -1,1 +1,0 @@
-../.standards/scripts/governance/standards-selftest.sh

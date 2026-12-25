@@ -1,4 +1,4 @@
-# !/usr/bin/env bash
+#!/usr/bin/env bash
 
 # verify - Fast static checks only: format/lint/type + arch + guard + docs + lockfile freshness + codegen zero-diff
 
@@ -7,8 +7,14 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
+ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd) )"
+if [ -z "${STANDARDS_DIR:-}" ]; then
+	if [ -d "$ROOT_DIR/.standards/arch" ]; then
+		STANDARDS_DIR="$ROOT_DIR/.standards"
+	else
+		STANDARDS_DIR="$ROOT_DIR/standards"
+	fi
+fi
 
 echo "=== verify: fast static checks (no unit tests) ==="
 
@@ -16,125 +22,125 @@ echo "=== verify: fast static checks (no unit tests) ==="
 
 echo "-> shellformat/check (shfmt + shellcheck)"
 if command -v shfmt &>/dev/null; then
-  SHFMT_RESULT=$(find scripts -name "*.sh" -not -name "*.git*" -exec shfmt -d {} \; 2>&1 || true)
-  if [ -n "$SHFMT_RESULT" ]; then
-    echo "shfmt issues found:"
-    echo "$SHFMT_RESULT"
-    exit 1
-  fi
+	SHFMT_RESULT=$(find scripts -name "*.sh" -not -name "*.git*" -exec shfmt -d {} \; 2>&1 || true)
+	if [ -n "$SHFMT_RESULT" ]; then
+		echo "shfmt issues found:"
+		echo "$SHFMT_RESULT"
+		exit 1
+	fi
 else
-  echo "! shfmt not installed; skipping format check (will fail guard later)"
+	echo "! shfmt not installed; skipping format check (will fail guard later)"
 fi
 
 if command -v shellcheck &>/dev/null; then
-  shellcheck -x scripts/*.sh 2>&1 || true
+	find .standards/scripts -name '*.sh' -print0 | xargs -0 shellcheck -x 2>&1 || true
 fi
 
 # pnpm lockfile freshness (TypeScript)
 
 if [ -f "$ROOT_DIR/package.json" ]; then
-  echo "-> pnpm lockfile freshness check"
-  if command -v pnpm &>/dev/null; then
-    if pnpm --frozen-lockfile 2>&1; then
-      echo "pnpm lockfile: frozen (OK)"
-    else
-      echo "pnpm lockfile: NOT frozen — run pnpm install to update"
-      exit 1
-    fi
-  else
-    echo "! pnpm not installed; skipping lockfile freshness"
-  fi
+	echo "-> pnpm lockfile freshness check"
+	if command -v pnpm &>/dev/null; then
+		if pnpm install --lockfile-only --frozen-lockfile --ignore-scripts 2>&1; then
+			echo "pnpm lockfile: frozen (OK)"
+		else
+			echo "pnpm lockfile: NOT frozen — run pnpm install to update"
+			exit 1
+		fi
+	else
+		echo "! pnpm not installed; skipping lockfile freshness"
+	fi
 fi
 
 # uv lockfile freshness (Python)
 
 if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/uv.lock" ]; then
-  echo "-> uv lockfile freshness check"
-  if command -v uv &>/dev/null; then
-    if uv lock --frozen 2>&1; then
-      echo "uv lockfile: frozen (OK)"
-    else
-      echo "uv lockfile: NOT frozen — run uv sync --frozen to update"
-      exit 1
-    fi
-  else
-    echo "! uv not installed; skipping lockfile freshness"
-  fi
+	echo "-> uv lockfile freshness check"
+	if command -v uv &>/dev/null; then
+		if uv lock --frozen 2>&1; then
+			echo "uv lockfile: frozen (OK)"
+		else
+			echo "uv lockfile: NOT frozen — run uv sync --frozen to update"
+			exit 1
+		fi
+	else
+		echo "! uv not installed; skipping lockfile freshness"
+	fi
 fi
 
 # TypeScript checks (if applicable)
 
 if [ -f "$ROOT_DIR/package.json" ] && grep -i '"typescript"' "$ROOT_DIR/package.json" >/dev/null 2>&1; then
-  echo "-> tsc --noEmit"
-  if npx tsc --noEmit 2>&1; then
-    echo "tsc: OK"
-  else
-    echo "tsc: type errors detected"
-    exit 1
-  fi
+	echo "-> tsc --noEmit"
+	if npx tsc --noEmit 2>&1; then
+		echo "tsc: OK"
+	else
+		echo "tsc: type errors detected"
+		exit 1
+	fi
 fi
 
 # Python checks (if applicable)
 
 if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/requirements*.txt" ]; then
-  echo "-> ruff format/check"
-  if command -v ruff &>/dev/null; then
-    if ruff format --check 2>&1; then
-      echo "ruff format: OK"
-    else
-      echo "ruff format: issues"
-      exit 1
-    fi
-    if ruff check 2>&1; then
-      echo "ruff check: OK"
-    else
-      echo "ruff check: issues"
-      exit 1
-    fi
-  else
-    echo "! ruff not installed; skipping Python checks"
-  fi
+	echo "-> ruff format/check"
+	if command -v ruff &>/dev/null; then
+		if ruff format --check 2>&1; then
+			echo "ruff format: OK"
+		else
+			echo "ruff format: issues"
+			exit 1
+		fi
+		if ruff check 2>&1; then
+			echo "ruff check: OK"
+		else
+			echo "ruff check: issues"
+			exit 1
+		fi
+	else
+		echo "! ruff not installed; skipping Python checks"
+	fi
 fi
 
 # Architecture checks
 
 echo "-> arch policy"
 if [ -f "$STANDARDS_DIR/arch/policy.toml" ]; then
-  if [ -f "$SCRIPT_DIR/arch.sh" ]; then
-    if ! bash "$SCRIPT_DIR/arch.sh"; then
-      echo "arch policy failed"
-      exit 1
-    fi
-  else
-    echo "! arch.sh missing; cannot run arch policy"
-    exit 1
-  fi
+	if [ -f "$SCRIPT_DIR/arch.sh" ]; then
+		if ! bash "$SCRIPT_DIR/arch.sh"; then
+			echo "arch policy failed"
+			exit 1
+		fi
+	else
+		echo "! arch.sh missing; cannot run arch policy"
+		exit 1
+	fi
 else
-  echo "! No arch/policy.toml; skipping arch checks"
+	echo "! No arch/policy.toml; skipping arch checks"
 fi
 
 # Guard / anti-pattern checks
 
 echo "-> guard anti-patterns"
 if [ -f "$STANDARDS_DIR/guard/policy.toml" ]; then
-  if ! bash "$SCRIPT_DIR/guard.sh"; then
-    echo "guard anti-patterns failed"
-    exit 1
-  fi
+	if ! bash "$SCRIPT_DIR/guard.sh"; then
+		echo "guard anti-patterns failed"
+		exit 1
+	fi
 else
-  echo "! No guard/policy.toml; skipping guard checks"
+	echo "! No guard/policy.toml; skipping guard checks"
 fi
 
 # Docs checks
 
 echo "-> docs checks"
 if [ -f "$STANDARDS_DIR/scripts/check-docs.sh" ]; then
-  if ! bash "$STANDARDS_DIR/scripts/check-docs.sh"; then
-    echo "docs checks failed"
-    exit 1
-  fi
+	if ! bash "$STANDARDS_DIR/scripts/check-docs.sh"; then
+		echo "docs checks failed"
+		exit 1
+	fi
 else
-  echo "! No check-docs.sh; skipping docs structural checks"
+	echo "! No check-docs.sh; skipping docs structural checks"
 fi
 
 echo "=== verify: all fast checks passed ==="

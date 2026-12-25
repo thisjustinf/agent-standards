@@ -1,0 +1,1 @@
+../../.standards/scripts/bootstrap/bootstrap.sh

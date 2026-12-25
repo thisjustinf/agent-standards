@@ -1,0 +1,1 @@
+../../.standards/scripts/docs/docs.sh

@@ -1,1 +1,0 @@
-../.standards/scripts/infra/down.sh
