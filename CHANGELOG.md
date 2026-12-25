@@ -1,5 +1,7 @@
 # Changelog
 
+<!-- markdownlint-disable MD001 MD012 MD013 MD024 -->
+
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
 ### [0.1.6](https://github.com/thisjustinf/agent-standards/compare/v0.1.5...v0.1.6) (2026-12-25)
