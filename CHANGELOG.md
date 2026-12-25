@@ -1,8 +1,18 @@
 # Changelog
 
-<!-- markdownlint-disable MD001 MD012 MD013 -->
-
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+### [0.1.6](https://github.com/thisjustinf/agent-standards/compare/v0.1.5...v0.1.6) (2026-12-25)
+
+
+### Features
+
+* **skills:** add pr-author skill and enforce PR template in contract ([#2](https://github.com/thisjustinf/agent-standards/issues/2)) ([3aff44f](https://github.com/thisjustinf/agent-standards/commit/3aff44fb2e5ef6c24a6ba7ce09b239650931a8784dd00d25fe0835b5253101d9))
+
+
+### Bug Fixes
+
+* **pre-pr:** render PR evidence as a markdown table ([#3](https://github.com/thisjustinf/agent-standards/issues/3)) ([a27091d](https://github.com/thisjustinf/agent-standards/commit/a27091dab9d521f4432877ad6ffcafd447e4a2f88ff8b145a856d54cb86e0ec2))
 
 ### [0.1.5](https://github.com/thisjustinf/agent-standards/compare/v0.1.4...v0.1.5) (2026-12-25)
 
