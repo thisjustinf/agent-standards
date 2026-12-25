@@ -40,15 +40,19 @@ echo "Fan-in limit: $FAN_IN_LIMIT"
 
 if [ -f "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" ]; then
 	echo "-> Running dependency-cruiser TS checks..."
-	if command -v depcruise &>/dev/null; then
-		if depcruise --config "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" 2>&1; then
+	if [ -f "$ROOT_DIR/tsconfig.json" ] || find "$ROOT_DIR" -maxdepth 4 -name '*.ts' -not -path '*/node_modules/*' -not -path '*/.standards/*' -not -path '*/.git/*' 2>/dev/null | grep -q .; then
+		if ! command -v depcruise &>/dev/null; then
+			echo "FATAL: depcruise not installed but TypeScript sources present (pinned via mise [tools])"
+			exit 1
+		fi
+		if depcruise --config "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" "$ROOT_DIR" 2>&1; then
 			echo "dependency-cruiser: OK"
 		else
 			echo "dependency-cruiser: violations detected"
 			exit 1
 		fi
 	else
-		echo "! depcruise not installed; skipping TS adapter (install: npm i -g depcruiser)"
+		echo "  No TypeScript project in this repo; skipping TS adapter execution"
 	fi
 else
 	echo "! No dependency-cruiser config found; skipping TS arch checks"
@@ -58,15 +62,19 @@ fi
 
 if [ -f "$STANDARDS_DIR/configs/python/import-linter.toml" ]; then
 	echo "-> Running import-linter Python checks..."
-	if command -v import-linter &>/dev/null; then
-		if import-linter 2>&1; then
+	if [ -f "$ROOT_DIR/pyproject.toml" ]; then
+		if ! command -v lint-imports &>/dev/null; then
+			echo "FATAL: lint-imports not installed but pyproject.toml present (pinned via mise [tools])"
+			exit 1
+		fi
+		if lint-imports 2>&1; then
 			echo "import-linter: OK"
 		else
 			echo "import-linter: violations detected"
 			exit 1
 		fi
 	else
-		echo "! import-linter not installed; skipping Python adapter (install via uv: uv pip install import-linter)"
+		echo "  No pyproject.toml in this repo; skipping Python adapter execution"
 	fi
 else
 	echo "! No import-linter config found; skipping Python arch checks"
@@ -76,10 +84,14 @@ fi
 
 if [ -f "$STANDARDS_DIR/configs/go/depguard.yaml" ]; then
 	echo "-> Running Go depguard checks..."
-	if command -v golangci-lint &>/dev/null; then
+	if [ -f "$ROOT_DIR/go.mod" ]; then
+		if ! command -v golangci-lint &>/dev/null; then
+			echo "FATAL: golangci-lint not installed but go.mod present (pinned via mise [tools])"
+			exit 1
+		fi
 		echo "  golangci-lint available; depguard YAML covered inside golangci-lint"
 	else
-		echo "  golangci-lint not installed; depguard YAML present for review"
+		echo "  No go.mod in this repo; skipping Go adapter execution"
 	fi
 else
 	echo "! No Go depguard config found; skipping Go arch checks"
@@ -89,10 +101,19 @@ fi
 
 if [ -f "$STANDARDS_DIR/configs/rust/deny.toml" ]; then
 	echo "-> Running Rust cargo-deny checks..."
-	if command -v cargo &>/dev/null; then
-		echo "  cargo-deny config present; see .standards/configs/rust/deny.toml"
+	if [ -f "$ROOT_DIR/Cargo.toml" ]; then
+		if ! command -v cargo-deny &>/dev/null; then
+			echo "FATAL: cargo-deny not installed but Cargo.toml present (pinned via mise [tools])"
+			exit 1
+		fi
+		if cargo deny check --config "$STANDARDS_DIR/configs/rust/deny.toml" 2>&1; then
+			echo "cargo-deny: OK"
+		else
+			echo "cargo-deny: violations detected"
+			exit 1
+		fi
 	else
-		echo "  cargo not installed; cargo-deny config present for review"
+		echo "  No Cargo.toml in this repo; skipping Rust adapter execution"
 	fi
 else
 	echo "! No Rust cargo-deny config found; skipping Rust arch checks"
