@@ -3,5 +3,6 @@
   "commitUrlFormat": "{{host}}/{{owner}}/{{repository}}/commit/{{commit}}",
   "compareUrlFormat": "{{host}}/{{owner}}/{{repository}}/compare/{{previousTag}}...{{currentTag}}",
   "infile": "",
-  "scripts": {}
+  "scripts": {},
+  "header": "# Changelog\n\n<!-- markdownlint-disable MD001 -->\n\nAll notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.\n"
 }
