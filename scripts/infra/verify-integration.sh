@@ -1,0 +1,1 @@
+../../.standards/scripts/infra/verify-integration.sh

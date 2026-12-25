@@ -1,4 +1,4 @@
-# !/usr/bin/env bash
+#!/usr/bin/env bash
 
 # pre-pr - PR gate: git hygiene, pr:policy, verify, test, conditional verify-int
 
@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
 STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
@@ -26,42 +26,42 @@ TYPE_PREFIX=$(echo "$BRANCH" | cut -d'/' -f1)
 VALID_TYPES="feat fix docs test refactor chore perf revert adr"
 IS_VALID=false
 for v in $VALID_TYPES; do
-  if [ "$TYPE_PREFIX" = "$v" ]; then
-    IS_VALID=true
-    break
-  fi
+	if [ "$TYPE_PREFIX" = "$v" ]; then
+		IS_VALID=true
+		break
+	fi
 done
 
 if [ "$IS_VALID" = "false" ]; then
-  echo "FATAL: Branch type '$TYPE_PREFIX' not in valid types: $VALID_TYPES"
-  exit 1
+	echo "FATAL: Branch type '$TYPE_PREFIX' not in valid types: $VALID_TYPES"
+	exit 1
 fi
 
 # Not on main
 
 if [ "$BRANCH" = "main" ]; then
-  echo "FATAL: Cannot PR from main"
-  exit 1
+	echo "FATAL: Cannot PR from main"
+	exit 1
 fi
 
 # Clean working tree (no uncommitted changes)
 
 if ! git diff-index --quiet HEAD --; then
-  echo "FATAL: Working tree is not clean (uncommitted changes)"
-  exit 1
+	echo "FATAL: Working tree is not clean (uncommitted changes)"
+	exit 1
 fi
 
 # No merge commits since merge-base
 
 if git log --oneline "$BASE"..HEAD | grep -q "^Merge"; then
-  echo "FATAL: Branch contains merge commits since merge-base"
-  exit 1
+	echo "FATAL: Branch contains merge commits since merge-base"
+	exit 1
 fi
 
 # Not behind origin/main (stale base)
 
 if git log --oneline origin/main..HEAD 2>/dev/null | wc -l | grep -q "[1-9]"; then
-  echo "INFO: Branch is behind origin/main; rebase recommended before opening PR"
+	echo "INFO: Branch is behind origin/main; rebase recommended before opening PR"
 
 # Don't fail, just inform
 
@@ -80,7 +80,7 @@ CHANGED_FILES=$(git diff --name-only "$BASE" HEAD)
 # Example: if policy/tool-pin/fixture changed, require ADR
 
 if echo "$CHANGED_FILES" | grep -qiE "standards/(arch|guard|tool-pins|toolchain)"; then
-  echo "  Changed standards rules/fixtures - ADR requirement enforced via pr:contract later"
+	echo "  Changed standards rules/fixtures - ADR requirement enforced via pr:contract later"
 fi
 
 echo "  pr:policy checks passed."
@@ -89,8 +89,8 @@ echo "  pr:policy checks passed."
 
 echo "-> mise run verify (fast static only, no unit tests)"
 if ! mise run verify; then
-  echo "verify failed - cannot open PR"
-  exit 1
+	echo "verify failed - cannot open PR"
+	exit 1
 fi
 echo "verify: PASSED."
 
@@ -98,8 +98,8 @@ echo "verify: PASSED."
 
 echo "-> mise run test (shuffled, prints seed, no retries)"
 if ! mise run test; then
-  echo "test failed - cannot open PR"
-  exit 1
+	echo "test failed - cannot open PR"
+	exit 1
 fi
 echo "test: PASSED (seed captured)."
 
@@ -111,26 +111,26 @@ echo "-> Conditional verify-int check"
 
 CHANGED_INTEGRATION=$(echo "$CHANGED_FILES" | grep -ciE "docker-compose|standards.toml|fixtures/stack|up.sh|down.sh|diag.sh" || true)
 if [ "$CHANGED_INTEGRATION" -gt 0 ]; then
-  echo "  Changed paths require verify-int..."
-  if ! command -v docker &>/dev/null; then
-    echo "  ! Docker not available - failing closed"
-    exit 1
-  fi
-  if ! mise run verify-int; then
-    echo "verify-int failed"
-    exit 1
-  fi
-  echo "verify-int: PASSED."
+	echo "  Changed paths require verify-int..."
+	if ! command -v docker &>/dev/null; then
+		echo "  ! Docker not available - failing closed"
+		exit 1
+	fi
+	if ! mise run verify-int; then
+		echo "verify-int failed"
+		exit 1
+	fi
+	echo "verify-int: PASSED."
 else
-  echo "  No integration paths touched; verify-int not required (recorded as 'not required: paths untouched')."
+	echo "  No integration paths touched; verify-int not required (recorded as 'not required: paths untouched')."
 fi
 
 # --- 6. agent-guard ---
 
 echo "-> agent-guard receipt"
 if ! bash "$SCRIPT_DIR/agent-guard.sh"; then
-  echo "agent-guard failed"
-  exit 1
+	echo "agent-guard failed"
+	exit 1
 fi
 echo "agent-guard: PASSED."
 
@@ -138,19 +138,20 @@ echo "agent-guard: PASSED."
 
 echo "-> standards:selftest"
 if [ -f "$STANDARDS_DIR/scripts/standards-selftest.sh" ]; then
-  if ! bash "$STANDARDS_DIR/scripts/standards-selftest.sh"; then
-    echo "standards:selftest failed"
-    exit 1
-  fi
-  echo "standards:selftest: PASSED."
+	if ! bash "$STANDARDS_DIR/scripts/standards-selftest.sh"; then
+		echo "standards:selftest failed"
+		exit 1
+	fi
+	echo "standards:selftest: PASSED."
 else
-  echo "! No standards-selftest.sh; skipping (only in standards repo)"
+	echo "! No standards-selftest.sh; skipping (only in standards repo)"
 fi
 
 # --- 8. Evidence block output ---
 
 echo "-> Generating evidence block for PR body..."
-EVIDENCE=$(cat <<EOF
+EVIDENCE=$(
+	cat <<EOF
 pr-evidence
 branch: $BRANCH
 base: $BASE

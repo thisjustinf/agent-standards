@@ -1,1 +1,0 @@
-../.standards/scripts/verify-integration.sh

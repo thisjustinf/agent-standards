@@ -1,0 +1,7 @@
+{
+  "tagFormat": "v${version}",
+  "commitUrlFormat": "{{host}}/{{owner}}/{{repository}}/commit/{{commit}}",
+  "compareUrlFormat": "{{host}}/{{owner}}/{{repository}}/compare/{{previousTag}}...{{currentTag}}",
+  "infile": "",
+  "scripts": {}
+}

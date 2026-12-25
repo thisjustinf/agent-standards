@@ -33,7 +33,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 
 - Revert-first: if a PR introduces a regression, `git revert <commit>` and push the revert.
 - Do not attempt to "fix forward" on the same branch; revert, then create a new PR.
-- Branch protection requires `verify` + `test` + `pr:contract` status checks;
+- Branch protection requires `verify` + `test` + `pr_contract` status checks;
   CODEOWNERS is advisory for the sole maintainer.
 
 ### 4. Standards Consumption
@@ -51,7 +51,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
   `adr-author`, `spec-to-slices`, `diff-audit`, `runtime-triage`,
   `incident-postmortem`, `perf-bisect`.
 - Each skill has a versioned `SKILL.md`; consumers inherit these.
-- Before requesting review, run `diff-audit` skill and `mise run agent-guard`.
+- Before requesting review, run `diff-audit` skill and `mise run agent_guard`.
 
 ### 6. Diagnostics
 

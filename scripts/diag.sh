@@ -1,1 +1,0 @@
-../.standards/scripts/docs/diag.sh

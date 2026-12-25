@@ -21,11 +21,11 @@ requires these status checks, not an approval quota.
 | --- | --- | --- |
 | `verify` | `mise run verify` | Always (fast static: format/lint/type, arch, guard, docs) |
 | `test` | `mise run test` | Always (shuffled unit/property tests, seed printed) |
-| `pr:contract` | `mise run pr:contract` | Always (Conventional title + body sections) |
+| `pr_contract` | `mise run pr_contract` | Always (Conventional title + body sections) |
 | `pr:policy` | automatic (git diff vs merge-base) | Always (size limits, ADR requirements, lockfile checks) |
 | `verify-int` | `mise run verify-int` | When changed paths intersect integration/container profiles; Docker required |
 | `standards:selftest` | when in agent-standards or payload rules/fixtures changed | Always for this repo |
-| `repo:audit` | `mise run repo:audit` | On release/pin actions |
+| `repo_audit` | `mise run repo_audit` | On release/pin actions |
 | `agent-guard` | embedded in `pre-pr` evidence + CI artifact | Always |
 
 ### 3. Merge Lifecycle

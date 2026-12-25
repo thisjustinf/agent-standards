@@ -1,0 +1,1 @@
+../../.standards/scripts/governance/pr-contract.sh

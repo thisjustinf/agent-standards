@@ -1,5 +1,23 @@
 name: Verify
 
+# Local-first gates (per maintainer preference): agents run `mise run pre-pr`
+
+# locally before opening a PR. CI here is a backstop
+
+# push to main      -> verify job only
+
+# pull_request      -> pre-pr + pr_contract + repo_audit jobs
+
+# workflow_dispatch -> verify job
+
+#
+
+# Checkout is manual (not actions/checkout) because this is a SHA-256
+
+# object-format repo: actions/checkout initializes a SHA-1 repo and then
+
+# fails to fetch the SHA-256 refs ("couldn't find remote ref ...")
+
 on:
   pull_request:
     branches: [main]
@@ -8,40 +26,81 @@ on:
   workflow_dispatch:
 
 jobs:
-  pre-pr:
-    name: mise run pre-pr
+  verify:
+    name: mise run verify
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 aware)
+        env:
+          REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout https://github.com/${{ github.repository }} .
+          git checkout "${REF_SHA}"
       - name: Install mise
-        run: curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b $HOME/.local/bin && export PATH="$HOME/.local/bin:$PATH"
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - name: Run verify
+        run: mise run verify
+
+  pre-pr:
+    name: mise run pre-pr
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (SHA-256 aware)
+        env:
+          REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout https://github.com/${{ github.repository }} .
+          git checkout "${REF_SHA}"
+      - name: Install mise
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
       - name: Run pre-pr
         run: mise run pre-pr
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   pr-contract:
-    name: mise run pr:contract
+    name: mise run pr_contract
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     needs: pre-pr
     steps:
-      - uses: actions/checkout@v4
-      - name: Install mise
-        run: curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b $HOME/.local/bin && export PATH="$HOME/.local/bin:$PATH"
-      - name: Run pr:contract
-        run: mise run pr:contract -- --title "${{ github.event.pull_request.title }}" --body-file "${{ github.event.pull_request.body }}"
+      - name: Checkout (SHA-256 aware)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout https://github.com/${{ github.repository }} .
+          git checkout "${REF_SHA}"
+      - name: Install mise
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - name: Run pr_contract
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "${PR_BODY}" > /tmp/pr-body.md
+          mise run pr_contract -- --title "${PR_TITLE}" --body-file /tmp/pr-body.md
 
   repo-audit:
-    name: mise run repo:audit
+    name: mise run repo_audit
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     needs: [pre-pr, pr-contract]
     steps:
-      - uses: actions/checkout@v4
-      - name: Install mise
-        run: curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b $HOME/.local/bin && export PATH="$HOME/.local/bin:$PATH"
-      - name: Run repo:audit
-        run: mise run repo:audit
+      - name: Checkout (SHA-256 aware)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git clone --no-checkout https://github.com/${{ github.repository }} .
+          git checkout "${REF_SHA}"
+      - name: Install mise
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - name: Run repo_audit
+        run: mise run repo_audit
