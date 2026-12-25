@@ -14,6 +14,11 @@ Full-Stack AI.
 - Before opening a PR, run `mise run pre-pr` locally and paste the generated
     evidence block into the PR body.
 - PR titles must follow Conventional Commits: `<type>(<scope>): <summary>`.
+- Open PRs with the `pr-author` skill: body from
+  `.github/pull_request_template.md` via `gh pr create --body-file`
+  (never `--fill` alone), every contract field filled,
+  `pre-pr` evidence between the evidence markers.
+  `pr_contract` enforces this in CI.
 - adr/* branches must use `docs(adr): <summary>` title format.
 - Do not commit, paste, log, print, or generate PII, credentials, tokens, private
     keys, customer data, or secrets in code, tests, fixtures, docs, commit
@@ -61,7 +66,7 @@ Full-Stack AI.
 
 - Core reusable skills live in `standards/skills/<name>/SKILL.md`: `adr-author`,
     `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`,
-    `perf-bisect`.
+    `perf-bisect`, `pr-author`.
 - Each skill has a versioned `SKILL.md`; consumers inherit these.
 - Before requesting review, run `diff-audit` skill and `mise run agent_guard`.
 
