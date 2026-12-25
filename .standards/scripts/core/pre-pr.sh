@@ -79,7 +79,7 @@ CHANGED_FILES=$(git diff --name-only "$BASE" HEAD)
 
 # Example: if policy/tool-pin/fixture changed, require ADR
 
-if echo "$CHANGED_FILES" | grep -qiE "standards/(arch|guard|tool-pins|toolchain)"; then
+if echo "$CHANGED_FILES" | grep -qiE "\.standards/(arch|configs|task-pins)|standards/slice-allowlist"; then
 	echo "  Changed standards rules/fixtures - ADR requirement enforced via pr:contract later"
 fi
 

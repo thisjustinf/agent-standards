@@ -17,9 +17,9 @@ Convert a high-level specification or requirements document into a set of implem
 - Access to `mise run` for validation
 
 ## Commands
-- `mise run spec-to-slices` - parse a spec document and output a slice manifest with recommended module structures
-- `mise run diff-audit` - validate no unauthorized cross-layer imports exist between generated slices
-- `mise run standards:selftest` - prove slice policy holds (no grab-bag modules, fan-in within limits)
+- `spec-to-slices` skill - parse a spec document and output a slice manifest with recommended module structures
+- `diff-audit` skill - validate no unauthorized cross-layer imports exist between generated slices
+- `mise run standards_selftest` - prove slice policy holds (no grab-bag modules, fan-in within limits)
 
 ## Output
 - Manifest file describing recommended slices, their public APIs, and layer boundaries

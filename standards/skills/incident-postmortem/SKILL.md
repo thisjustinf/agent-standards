@@ -18,9 +18,9 @@ Structure and run a post-mortem investigation for production incidents, ensuring
 - Stakeholder communication channels
 
 ## Commands
-- `mise run incident-postmortem` - scaffold a post-mortem report with required sections: timeline, impact, root cause, action items, recurrence prevention
-- `mise run agent-guard` - record post-mortem tool usage in receipt
-- `mise run standards:selftest` - prove incident process policy holds (no expired quarantines, no secret leaks in records)
+- `incident-postmortem` skill - scaffold a post-mortem report with required sections: timeline, impact, root cause, action items, recurrence prevention
+- `mise run agent_guard` - record post-mortem tool usage in receipt
+- `mise run standards_selftest` - prove incident process policy holds (no expired quarantines, no secret leaks in records)
 
 ## Output
 - Post-mortem report document

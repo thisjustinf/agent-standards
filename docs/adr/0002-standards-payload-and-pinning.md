@@ -17,4 +17,4 @@ This repository (`agent-standards`) is the versioned, fail-closed baseline that 
 - **Good**: Deterministic toolchain, fail-closed check mode, identical local/CI execution
 - **Bad**: Consumers must mount `.standards/` correctly; lockfile drift fails `guard`
 
-**Related**: `mise.toml`, `.standards/`, `scripts/verify.sh`, `scripts/bootstrap.sh`
+**Related**: `mise.toml`, `.standards/`, `scripts/core/verify.sh`, `scripts/bootstrap/bootstrap.sh`

@@ -13,13 +13,13 @@ Audit the difference between two git revisions (or between working tree and base
 
 ## Prerequisites
 - Access to git repository history
-- Knowledge of the repo's architecture policy (`standards/arch/policy.toml`)
+- Knowledge of the repo's architecture policy (`.standards/arch/policy.toml`)
 - Access to `mise run` for validation
 
 ## Commands
-- `mise run diff-audit` - given a range (e.g., `main..HEAD`), report: changed files, new suppression directives without ADR exception, new forbidden module imports, fan-in threshold breaches, lockfile changes
-- `mise run standards:selftest` - prove policy holds for the current state
-- `mise run agent-guard` - produce receipt of touched files, suppressed rules, and seeds
+- `diff-audit` skill - given a range (e.g., `main..HEAD`), report: changed files, new suppression directives without ADR exception, new forbidden module imports, fan-in threshold breaches, lockfile changes
+- `mise run standards_selftest` - prove policy holds for the current state
+- `mise run agent_guard` - produce receipt of touched files, suppressed rules, and seeds
 
 ## Output
 - Human-readable diff audit report

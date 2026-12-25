@@ -6,11 +6,11 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 ## Philosophy
 
 - **Trunk-Based Development**: Single `main` branch, always releasable; releases via immutable SemVer tags.
-- **Polyglot Toolchain**: `mise` pins runtimes and exposes uniform tasks (`bootstrap`, `verify`, `verify-int`, `arch`, `guard`, `docs`, `diag`, `up`, `down`).
+- **Polyglot Toolchain**: `mise` pins runtimes and exposes 17 uniform tasks (see `mise.toml` and `CONVENTIONS.md`): `bootstrap`, `verify`, `verify-int`, `arch`, `guard`, `docs`, `diag`, `up`, `down`, `pre-pr`, `test`, `release`, `skills`, `agent_guard`, `pr_contract`, `repo_audit`, `standards_selftest`.
 - **Deterministic & Fail-Closed**: Every check exits non-zero on failure; no silent retries; no weakened rules.
 - **Anti-Pattern Enforcement**: Banned grab-bag modules (`utils`, `helpers`, `common`, `misc`, `shared` without ADR exception); dependency cycles; high fan-in hubs (>8 incoming edges).
 - **Documentation Drift Offline-First**: `lychee --offline` by default; nightly online links; bidirectional `Supersedes`/`Superseded by` ADR link checks.
-- **Agent & Governance**: Six versioned `SKILL.md` contracts (`adr-author`, `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`, `perf-bisect`); `CODEOWNERS` advisory only (solo maintainer); required status checks gate merges, not approval counts.
+- **Agent & Governance**: Six versioned `SKILL.md` contracts (`adr-author`, `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`, `perf-bisect`); no `CODEOWNERS` approval requirement (solo maintainer); required status checks gate merges, not approval counts.
 - **Supply-Chain Determinism**: Ecosystem lockfiles (`mise.lock`, language lockfiles), digest-pinned base images, `SOURCE_DATE_EPOCH` reproducible builds, content-addressed cache keys.
 - **Agent & Git Receipts**: `agent-guard.sh` writes versioned JSON+Markdown receipts (touched files, allowlist status, seeds, checks run); linear `main` history; signed release tags.
 - **Tooling**: `standard-version` generates CHANGELOG.md and SemVer tags from Conventional Commits; `scripts/skills/skills.sh` provides status/install/verify for foundation + pstack AI agent skills; `mise run release` automates CHANGELOG + version bump + signed tag.
@@ -21,7 +21,7 @@ AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
 # Clone and bootstrap
 git clone git@github.com:thisjustinf/agent-standards.git
 cd agent-standards
-mise bootstrap           # init .standards, verify pinned tools
+mise run bootstrap       # init .standards, verify pinned tools
 mise run verify          # fast static checks (no unit tests)
 mise run test            # shuffled unit tests with seed print
 mise run arch            # architecture policy checks
@@ -39,27 +39,35 @@ mise run repo_audit      # linear main + signed tag verification
 
 ```
 agent-standards/
-├── .standards/           # Consumable payload (architecture policy, configs, task pins)
-├── scripts/              # 17 task entrypoints (bootstrap, verify, arch, guard, docs, etc.)
-├── AGENTS.md            # Agent guidelines + PII/secrets canonical rule
-├── REVIEW.md            # Review process + required status checks
-├── mise.toml            # 17 uniform mise tasks
-├── standards/
-│   ├── arch/            # Architecture policy + per-language adapter configs
+├── .standards/          # Consumable payload (see CONVENTIONS.md)
+│   ├── arch/policy.toml # Architecture policy
 │   ├── configs/         # dependency-cruiser (TS), import-linter (Python), depguard (Go),
-│   │                   # deny.toml (Rust), konsist (Kotlin), boundary (Elixir)
-│   ├── skills/          # 6 SKILL.md files (adr-author, spec-to-slices, diff-audit,
-│   │                   #  runtime-triage, incident-postmortem, perf-bisect)
+│   │                    # deny.toml (Rust), konsist (Kotlin), boundary (Elixir)
+│   ├── scripts/         # 17 scripts in organized groups (bootstrap/core/docs/
+│   │                    # governance/infra/skills) — source of truth for scripts/
+│   ├── standards.toml   # Payload descriptor (languages, layers, docker config)
+│   └── task-pins.toml   # Pinned task list (mirrors root mise.toml tasks)
+├── scripts/             # Root mirror of .standards/scripts/ groupings (symlinks;
+│                        # mise tasks invoke these paths)
+├── standards/           # Foundation source (see CONVENTIONS.md)
+│   ├── skills/          # 6 SKILL.md contracts (adr-author, spec-to-slices, diff-audit,
+│   │                    #  runtime-triage, incident-postmortem, perf-bisect)
 │   ├── evals/           # Deterministic evaluation fixtures (LLM judges non-gating)
 │   └── slice-allowlist.toml  # Per-worktree writeable paths + allowed commands
-├── .github/             # GitHub Actions + tooling
-│   ├── workflows/       # verify.yml calls mise tasks directly
-│   ├── allowed_signers  # SSH fingerprints for signed release tags
-│   └── CODEOWNERS       # Advisory only (solo maintainer)
-├── standards.toml       # Repo-level descriptor (languages, layers, docker config)
-├── AGENTS.md            # Canonical PII/secrets rule (checked literally by check-docs.sh)
-├── REVIEW.md            # Review process documentation
+├── docs/adr/            # ADRs 0000-0006 (0000 is the template)
+├── .github/
+│   ├── workflows/verify.yml  # Verify job on push; pre-pr/pr_contract/repo_audit on PRs
+│   ├── pull_request_template.md
+│   └── allowed_signers  # SSH signing key for signed commits/tags
+├── AGENTS.md            # Agent guidelines + PII/secrets canonical rule
+├── REVIEW.md            # Review process + required status checks
+├── CONVENTIONS.md       # standards/ vs .standards/ naming + consumption model
+├── CHANGELOG.md         # Generated by standard-version (mise run release)
+├── mise.toml            # 17 uniform mise tasks
+├── package.json + pnpm-lock.yaml  # standard-version pin + lockfile
+├── .standard-version.json
 ├── .gitignore
+├── LICENSE
 └── README.md            # This file
 ```
 
@@ -68,10 +76,10 @@ agent-standards/
 Consume via git submodule at `.standards/` pinned to a SemVer tag, or via pinned sync snapshot:
 
 ```bash
-# Add as submodule
+# Add as submodule pinned to a SemVer tag (see CONVENTIONS.md for the layout)
 git submodule add git@github.com:thisjustinf/agent-standards.git .standards
-# Or sync a specific tag
-git devcontainer init --pull-context .standards@818707c
+git -C .standards checkout v0.1.4   # pin to a release tag, never track main
+# Or sync a pinned snapshot of the .standards/ payload directory
 ```
 
 Every consuming repo should have its own `mise.toml`, `AGENTS.md`, `REVIEW.md`,

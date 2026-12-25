@@ -19,8 +19,8 @@ Diagnose runtime issues (crashes, hangs, performance degradation) using native d
 
 ## Commands
 - `mise run diag` - collect redacted diagnostics bundle (thread dumps, goroutine stacks, BEAM crash info, OTel correlation)
-- `mise run runtime-triage` - analyze diagnostics bundle and produce diagnosis report with root-cause hypotheses and OTel trace correlations
-- `mise run agent-guard` - record diagnostic tool usage in receipt
+- `runtime-triage` skill - analyze diagnostics bundle and produce diagnosis report with root-cause hypotheses and OTel trace correlations
+- `mise run agent_guard` - record diagnostic tool usage in receipt
 
 ## Output
 - Redacted bundle under `.diag-bundle-<timestamp>/`

@@ -20,13 +20,14 @@ requires these status checks, not an approval quota.
 | Check | Task | When Required |
 | --- | --- | --- |
 | `verify` | `mise run verify` | Always (fast static: format/lint/type, arch, guard, docs) |
-| `test` | `mise run test` | Always (shuffled unit/property tests, seed printed) |
-| `pr_contract` | `mise run pr_contract` | Always (Conventional title + body sections) |
+| `test` | `mise run test` | Via `pre-pr` on PRs (shuffled unit/property tests, seed printed) |
+| `pr_contract` | `mise run pr_contract` | On PRs (Conventional title + body sections) |
 | `pr:policy` | automatic (git diff vs merge-base) | Always (size limits, ADR requirements, lockfile checks) |
 | `verify-int` | `mise run verify-int` | When changed paths intersect integration/container profiles; Docker required |
-| `standards:selftest` | when in agent-standards or payload rules/fixtures changed | Always for this repo |
+| `release` | `mise run release` | On version bump (CHANGELOG + SemVer tag; `--gh-release` for the GitHub Release) |
+| `standards_selftest` | `mise run standards_selftest` | When in agent-standards or payload rules/fixtures changed |
 | `repo_audit` | `mise run repo_audit` | On release/pin actions |
-| `agent-guard` | embedded in `pre-pr` evidence + CI artifact | Always |
+| `agent_guard` | embedded in `pre-pr` evidence + CI artifact | Always |
 
 ### 3. Merge Lifecycle
 
@@ -50,4 +51,4 @@ requires these status checks, not an approval quota.
 - Use synthetic values and redact before sharing.
 - If a leak is suspected: stop, do not simply delete the line/commit (history retains it),
   rotate/revoke the secret, and follow the incident process.
-- This rule is checked literally by `check-docs.sh` and enforced via `guard` scanning.
+- This rule is enforced via `guard` scanning (`mise run guard`) and secret scanning.

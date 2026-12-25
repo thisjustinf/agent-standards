@@ -2,7 +2,7 @@
 
 [project]
 name = "agent-standards"
-version = "0.1.0"
+version = "0.1.4"
 
 # Docker configuration
 docker = {
@@ -26,7 +26,7 @@ docker = {
 
 # Scripts - available at .standards/scripts/
 # Portfolio repos can invoke tasks via: mise run -SCRIPTS_DIR=.standards/scripts <task>
-# Or source scripts directly: source .standards/scripts/<task>.sh
+# Or run scripts directly: bash .standards/scripts/<group>/<task>.sh
 
 # Script organization:
 # bootstrap/   - Initialization (bootstrap.sh)
@@ -38,4 +38,4 @@ docker = {
 
 # Task availability (matching root mise.toml tasks):
 # bootstrap, verify, verify-int, arch, guard, docs, diag, up, down,
-# pre-pr, standards_selftest, pr_contract, repo_audit, test, agent_guard, skills
+# pre-pr, standards_selftest, pr_contract, repo_audit, test, agent_guard, skills, release
