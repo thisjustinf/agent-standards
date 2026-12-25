@@ -36,6 +36,11 @@ if command -v markdownlint-cli2 &>/dev/null; then
 		done < <(find "$ROOT_DIR/.standards" -name '*.md' -type f | sort)
 	fi
 	if [ "${#md_files[@]}" -eq 0 ]; then
+		while IFS= read -r f; do
+			md_files+=("${f#"$ROOT_DIR"/}")
+		done < <(find "$ROOT_DIR" -name '*.md' -type f -not -path '*/.git/*' -not -path '*/node_modules/*' -not -path '*/.agent-receipts/*' | sort)
+	fi
+	if [ "${#md_files[@]}" -eq 0 ]; then
 		echo "! markdownlint-cli2: no tracked .md files found; skipping lint"
 	else
 		lint_args=()
@@ -54,7 +59,8 @@ if command -v markdownlint-cli2 &>/dev/null; then
 		fi
 	fi
 else
-	echo "! markdownlint-cli2 not installed; skipping lint"
+	echo "FATAL: markdownlint-cli2 not installed; cannot run docs lint (run via mise)"
+	exit 1
 fi
 
 # lychee offline link check
@@ -63,20 +69,22 @@ if command -v lychee &>/dev/null; then
 	echo "-> lychee offline link check"
 	if [ "${STANDARDS_DOCS_ONLINE:-0}" = "1" ]; then
 		echo "  STANDARDS_DOCS_ONLINE=1: including external URLs"
-		if ! lychee --offline 2>&1; then
+		if ! lychee --offline "$ROOT_DIR" 2>&1; then
 			echo "lychee: broken links found"
 			exit 1
 		fi
 	else
 		echo "  STANDARDS_DOCS_ONLINE not set: offline-only mode (no external URLs)"
-		if ! lychee --offline 2>&1; then
-			echo "! lychee offline found issues (review, not block in v1)"
+		if ! lychee --offline "$ROOT_DIR" 2>&1; then
+			echo "lychee: broken links found"
+			exit 1
 		else
 			echo "lychee offline: OK"
 		fi
 	fi
 else
-	echo "! lychee not installed; skipping link check"
+	echo "FATAL: lychee not installed; cannot run offline link check (run via mise)"
+	exit 1
 fi
 
 # Path and task reference checks

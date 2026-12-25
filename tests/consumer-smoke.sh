@@ -31,6 +31,23 @@ echo "-> generating consumer mise.toml from foundation tasks + tools"
 	sed -n '/^\[tools\]/,$p' "$ROOT_DIR/mise.toml"
 } >"$consumer/mise.toml"
 
+echo "-> adding consumer-required AGENTS.md, REVIEW.md, verify.yml"
+printf '# Consumer repo\n\nConsumes the agent-standards payload at .standards/.\n' >"$consumer/AGENTS.md"
+printf '# Consumer review\n\nRequired checks: verify (see .github/workflows/verify.yml).\n' >"$consumer/REVIEW.md"
+mkdir -p "$consumer/.github/workflows"
+cat >"$consumer/.github/workflows/verify.yml" <<'YAML'
+name: Verify
+on:
+  push:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mise run verify
+YAML
+
 git -C "$consumer" init -q
 mise trust "$consumer" >/dev/null 2>&1 || true
 
