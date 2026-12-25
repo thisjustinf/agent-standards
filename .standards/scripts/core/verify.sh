@@ -108,30 +108,29 @@ fi
 # Architecture checks
 
 echo "-> arch policy"
-if [ -f "$STANDARDS_DIR/arch/policy.toml" ]; then
-	if [ -f "$SCRIPT_DIR/arch.sh" ]; then
-		if ! bash "$SCRIPT_DIR/arch.sh"; then
-			echo "arch policy failed"
-			exit 1
-		fi
-	else
-		echo "! arch.sh missing; cannot run arch policy"
-		exit 1
-	fi
-else
-	echo "! No arch/policy.toml; skipping arch checks"
+if [ ! -f "$STANDARDS_DIR/arch/policy.toml" ]; then
+	echo "FATAL: $STANDARDS_DIR/arch/policy.toml missing; cannot run arch policy"
+	exit 1
+fi
+if [ ! -f "$SCRIPT_DIR/arch.sh" ]; then
+	echo "FATAL: arch.sh missing; cannot run arch policy"
+	exit 1
+fi
+if ! bash "$SCRIPT_DIR/arch.sh"; then
+	echo "arch policy failed"
+	exit 1
 fi
 
 # Guard / anti-pattern checks
 
 echo "-> guard anti-patterns"
-if [ -f "$STANDARDS_DIR/guard/policy.toml" ]; then
-	if ! bash "$SCRIPT_DIR/guard.sh"; then
-		echo "guard anti-patterns failed"
-		exit 1
-	fi
-else
-	echo "! No guard/policy.toml; skipping guard checks"
+if [ ! -f "$SCRIPT_DIR/guard.sh" ]; then
+	echo "FATAL: guard.sh missing; cannot run guard checks"
+	exit 1
+fi
+if ! bash "$SCRIPT_DIR/guard.sh"; then
+	echo "guard anti-patterns failed"
+	exit 1
 fi
 
 # Docs checks (markdownlint fail-closed via docs.sh)
@@ -143,7 +142,18 @@ if [ -f "$SCRIPT_DIR/../docs/docs.sh" ]; then
 		exit 1
 	fi
 else
-	echo "! No docs.sh; skipping docs structural checks"
+	echo "FATAL: docs.sh missing; cannot run docs checks"
+	exit 1
 fi
+
+# Structural requirements for consuming repos (AGENTS.md section 4)
+
+echo "-> structural repo files"
+for required in AGENTS.md REVIEW.md .github/workflows/verify.yml; do
+	if [ ! -f "$ROOT_DIR/$required" ]; then
+		echo "FATAL: required file $required missing at repo root"
+		exit 1
+	fi
+done
 
 echo "=== verify: all fast checks passed ==="

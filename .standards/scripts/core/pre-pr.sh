@@ -6,8 +6,15 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
-STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
+if [ -z "${STANDARDS_DIR:-}" ]; then
+	if [ -d "$ROOT_DIR/.standards/arch" ]; then
+		STANDARDS_DIR="$ROOT_DIR/.standards"
+	else
+		STANDARDS_DIR="$ROOT_DIR/standards"
+	fi
+fi
 
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 BASE="$(git merge-base origin/main HEAD)"
@@ -137,8 +144,8 @@ echo "agent-guard: PASSED."
 # --- 7. standards:selftest (if in standards repo or payload changed) ---
 
 echo "-> standards:selftest"
-if [ -f "$STANDARDS_DIR/scripts/standards-selftest.sh" ]; then
-	if ! bash "$STANDARDS_DIR/scripts/standards-selftest.sh"; then
+if [ -f "$STANDARDS_DIR/scripts/governance/standards-selftest.sh" ]; then
+	if ! bash "$STANDARDS_DIR/scripts/governance/standards-selftest.sh"; then
 		echo "standards:selftest failed"
 		exit 1
 	fi

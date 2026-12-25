@@ -12,16 +12,21 @@ STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 
 echo "=== guard: anti-pattern scans ==="
 
-# betterleaks secret/PII scan (diff + tracked)
+# betterleaks secret/PII scan (required; pinned via mise [tools])
 
-if command -v betterleaks &>/dev/null; then
-	echo "-> betterleaks secret/PII scan (diff + tracked)"
-	if ! betterleaks git "$ROOT_DIR" --revision=main..HEAD --redact 2>&1; then
-		echo "betterleaks findings - failing closed"
-		exit 1
-	fi
-else
-	echo "! betterleaks not installed; skipping secret scan"
+if ! command -v betterleaks &>/dev/null; then
+	echo "FATAL: betterleaks not installed; cannot run secret/PII scan (run via mise)"
+	exit 1
+fi
+echo "-> betterleaks secret/PII scan"
+rev_args=()
+BRANCH="$(git -C "$ROOT_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)"
+if [ "$BRANCH" != "main" ] && git -C "$ROOT_DIR" rev-parse origin/main >/dev/null 2>&1; then
+	rev_args+=(--revision=origin/main..HEAD)
+fi
+if ! betterleaks git "$ROOT_DIR" "${rev_args[@]}" --redact 2>&1; then
+	echo "betterleaks findings - failing closed"
+	exit 1
 fi
 
 # Escape hatches without ADR exceptions
