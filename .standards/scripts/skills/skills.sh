@@ -53,8 +53,10 @@ check_foundation_skills() {
 
 	if $all_present; then
 		echo "Foundation skills: OK"
+		return 0
 	else
 		echo "Foundation skills: MISSING (run 'mise run bootstrap')"
+		return 1
 	fi
 }
 
@@ -78,6 +80,13 @@ install_pstack_skills() {
 	echo "This will install 26+ AI agent workflow skills from backnotprop/pstack"
 	echo "Compatible with: Cursor, Claude Code, Codex, Pi, OpenCode"
 	echo ""
+
+	if ! command -v skills &>/dev/null; then
+		log_error "skills CLI not found; cannot install pstack skills"
+		echo ""
+		echo "Install the skills CLI first, then re-run: mise run skills -- install"
+		return 1
+	fi
 
 	if skills add backnotprop/pstack 2>&1; then
 		echo ""
@@ -107,11 +116,13 @@ verify_pstack_integration() {
 	echo "Verifying pstack integration..."
 	echo ""
 
-	# Check foundation skills
+	# Foundation skills are required; the pstack CLI is optional
+	# (pinned external reference, vendored copy deferred).
 
-	check_foundation_skills
-
-	# Check pstack CLI
+	local foundation_ok=true
+	if ! check_foundation_skills; then
+		foundation_ok=false
+	fi
 
 	local cli_available=false
 	if check_pstack_cli; then
@@ -128,11 +139,13 @@ verify_pstack_integration() {
 		echo "  2. Use '/poteto-mode' for playbook-based dispatch"
 		echo "  3. Use individual '/pstack:skill-name' commands"
 	else
-		echo "Integration status: pstack skills CLI not installed"
+		log_warn "pstack skills CLI not installed (optional)"
 		echo ""
-		echo "To install: mise run skills:add-pstack"
-		echo "  (or manually: skills add backnotprop/pstack)"
+		echo "To install pstack skills: mise run skills -- install"
+		echo "  (requires the skills CLI; installs: skills add backnotprop/pstack)"
 	fi
+
+	$foundation_ok
 }
 
 # Main entry point
@@ -145,8 +158,15 @@ main() {
 
 	case "${1:-status}" in
 	status)
-		check_foundation_skills
-		check_pstack_cli
+		local foundation_ok=true
+		if ! check_foundation_skills; then
+			foundation_ok=false
+		fi
+		if ! check_pstack_cli; then
+			log_warn "pstack skills CLI not found (optional; foundation skills above are the requirement)"
+			echo "  Install pstack skills later with: mise run skills -- install"
+		fi
+		$foundation_ok
 		;;
 	install)
 		install_pstack_skills
@@ -158,11 +178,11 @@ main() {
 		echo "Usage: $0 {status|install|verify}"
 		echo ""
 		echo "Commands:"
-		echo "  status    - Check foundation and pstack skill status"
+		echo "  status    - Check foundation skills (required) and pstack CLI (optional)"
 		echo "  install   - Install pstack skills via skills CLI"
-		echo "  verify    - Verify pstack integration status"
+		echo "  verify    - Verify foundation + pstack integration status"
 		echo ""
-		echo "Or run: mise run skills:status, mise run skills:install, mise run skills:verify"
+		echo "Or run: mise run skills -- status|install|verify"
 		;;
 	esac
 }
