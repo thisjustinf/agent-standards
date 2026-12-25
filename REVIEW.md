@@ -10,7 +10,9 @@ portfolio repos.
 - Open a PR only after `mise run pre-pr` passes locally.
 - The PR body must contain the evidence block copied from `pre-pr` output.
 - Fill all required sections in the PR template (supplied at
-    `.github/pull_request_template.md`).
+    `.github/pull_request_template.md`). Agents must follow the `pr-author`
+    skill: copy the template to a body file, fill every field, validate with
+    `mise run pr_contract`, then `gh pr create --body-file` (never `--fill` alone).
 - PR title must follow Conventional Commits and match the branch type.
 
 ### 2. Required Status Checks (merge gate)
