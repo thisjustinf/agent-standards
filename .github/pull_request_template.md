@@ -1,19 +1,22 @@
+# Pull Request
+
 ## Summary
 <!-- What changed and why, in 1–3 sentences. -->
 
 ## Scope & links
-Ref:
-ADR:
+
+Ref: ADR:
 
 ## Risk & rollback
-Flags:
-Rollback:
-Migration/data:
+
+Flags: Rollback: Migration/data:
 
 ## Verification
+
 - [ ] `mise run pre-pr` passed locally (or in CI) and evidence is pasted below
 - [ ] `diff-audit` completed
-- [ ] Conditional checks addressed (`verify-int` / `standards:selftest`, or `Not required: <paths untouched>`)
+- [ ] Conditional checks addressed (`verify-int` / `standards:selftest`, or `Not
+            required: <paths untouched>`)
 
 <!-- pr-contract:evidence:start -->
 ```text

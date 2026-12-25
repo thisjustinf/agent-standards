@@ -3,9 +3,13 @@
 ## Status: Accepted
 
 ## Context
-This repository uses trunk-based development with a single long-lived `main` branch. Releases are via immutable SemVer tags. Short-lived branches follow the pattern `<type>/<slice-or-adr>-<short-slug>`.
+
+This repository uses trunk-based development with a single long-lived `main`
+branch. Releases are via immutable SemVer tags. Short-lived branches follow the
+pattern `<type>/<slice-or-adr>-<short-slug>`.
 
 ## Decision
+
 - Single `main` branch, always releasable
 - Revert-first recovery strategy
 - Feature flags over long-lived feature branches
@@ -13,6 +17,7 @@ This repository uses trunk-based development with a single long-lived `main` bra
 - Branch type enforcement: `<type>/<slice-or-adr>-<short-slug>`
 
 ## Consequences
+
 - **Good**: Fast feedback, small PRs, easy revert, no merge chaos
 - **Bad**: Requires discipline on branch naming; stale branches need rebase
 

@@ -1,19 +1,38 @@
 # agent-standards
 
-Versioned, fail-closed, polyglot foundation repo for portfolio repositories targeting various contexts:
-AI Infrastructure / Agent Platform, Distributed Systems, Backend, Full-Stack AI.
+Versioned, fail-closed, polyglot foundation repo for portfolio repositories
+targeting various contexts: AI Infrastructure / Agent Platform, Distributed
+Systems, Backend, Full-Stack AI.
 
 ## Philosophy
 
-- **Trunk-Based Development**: Single `main` branch, always releasable; releases via immutable SemVer tags.
-- **Polyglot Toolchain**: `mise` pins runtimes and exposes 17 uniform tasks (see `mise.toml` and `CONVENTIONS.md`): `bootstrap`, `verify`, `verify-int`, `arch`, `guard`, `docs`, `diag`, `up`, `down`, `pre-pr`, `test`, `release`, `skills`, `agent_guard`, `pr_contract`, `repo_audit`, `standards_selftest`.
-- **Deterministic & Fail-Closed**: Every check exits non-zero on failure; no silent retries; no weakened rules.
-- **Anti-Pattern Enforcement**: Banned grab-bag modules (`utils`, `helpers`, `common`, `misc`, `shared` without ADR exception); dependency cycles; high fan-in hubs (>8 incoming edges).
-- **Documentation Drift Offline-First**: `lychee --offline` by default; nightly online links; bidirectional `Supersedes`/`Superseded by` ADR link checks.
-- **Agent & Governance**: Six versioned `SKILL.md` contracts (`adr-author`, `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`, `perf-bisect`); no `CODEOWNERS` approval requirement (solo maintainer); required status checks gate merges, not approval counts.
-- **Supply-Chain Determinism**: Ecosystem lockfiles (`mise.lock`, language lockfiles), digest-pinned base images, `SOURCE_DATE_EPOCH` reproducible builds, content-addressed cache keys.
-- **Agent & Git Receipts**: `agent-guard.sh` writes versioned JSON+Markdown receipts (touched files, allowlist status, seeds, checks run); linear `main` history; signed release tags.
-- **Tooling**: `standard-version` generates CHANGELOG.md and SemVer tags from Conventional Commits; `scripts/skills/skills.sh` provides status/install/verify for foundation + pstack AI agent skills; `mise run release` automates CHANGELOG + version bump + signed tag.
+- **Trunk-Based Development**: Single `main` branch, always releasable; releases
+    via immutable SemVer tags.
+- **Polyglot Toolchain**: `mise` pins runtimes and exposes 17 uniform tasks (see
+    `mise.toml` and `CONVENTIONS.md`): `bootstrap`, `verify`, `verify-int`,
+    `arch`, `guard`, `docs`, `diag`, `up`, `down`, `pre-pr`, `test`, `release`,
+    `skills`, `agent_guard`, `pr_contract`, `repo_audit`, `standards_selftest`.
+- **Deterministic & Fail-Closed**: Every check exits non-zero on failure; no
+    silent retries; no weakened rules.
+- **Anti-Pattern Enforcement**: Banned grab-bag modules (`utils`, `helpers`,
+    `common`, `misc`, `shared` without ADR exception); dependency cycles; high
+    fan-in hubs (>8 incoming edges).
+- **Documentation Drift Offline-First**: `lychee --offline` by default; nightly
+    online links; bidirectional `Supersedes`/`Superseded by` ADR link checks.
+- **Agent & Governance**: Six versioned `SKILL.md` contracts (`adr-author`,
+    `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`,
+    `perf-bisect`); no `CODEOWNERS` approval requirement (solo maintainer);
+    required status checks gate merges, not approval counts.
+- **Supply-Chain Determinism**: Ecosystem lockfiles (`mise.lock`, language
+    lockfiles), digest-pinned base images, `SOURCE_DATE_EPOCH` reproducible
+    builds, content-addressed cache keys.
+- **Agent & Git Receipts**: `agent-guard.sh` writes versioned JSON+Markdown
+    receipts (touched files, allowlist status, seeds, checks run); linear `main`
+    history; signed release tags.
+- **Tooling**: `standard-version` generates CHANGELOG.md and SemVer tags from
+    Conventional Commits; `scripts/skills/skills.sh` provides
+    status/install/verify for foundation + pstack AI agent skills; `mise run
+    release` automates CHANGELOG + version bump + signed tag.
 
 ## Quick Start
 
@@ -37,11 +56,11 @@ mise run repo_audit      # linear main + signed tag verification
 
 ## Repository Structure
 
-```
+```text
 agent-standards/
 ├── .standards/          # Consumable payload (see CONVENTIONS.md)
 │   ├── arch/policy.toml # Architecture policy
-│   ├── configs/         # dependency-cruiser (TS), import-linter (Python), depguard (Go),
+│   ├── configs/         # TS, Python, Go, Rust, Kotlin, Elixir adapter configs
 │   │                    # deny.toml (Rust), konsist (Kotlin), boundary (Elixir)
 │   ├── scripts/         # 17 scripts in organized groups (bootstrap/core/docs/
 │   │                    # governance/infra/skills) — source of truth for scripts/
@@ -56,7 +75,7 @@ agent-standards/
 │   └── slice-allowlist.toml  # Per-worktree writeable paths + allowed commands
 ├── docs/adr/            # ADRs 0000-0006 (0000 is the template)
 ├── .github/
-│   ├── workflows/verify.yml  # Verify job on push; pre-pr/pr_contract/repo_audit on PRs
+│   ├── workflows/verify.yml  # verify on push; PR jobs on PRs
 │   ├── pull_request_template.md
 │   └── allowed_signers  # SSH signing key for signed commits/tags
 ├── AGENTS.md            # Agent guidelines + PII/secrets canonical rule
@@ -73,7 +92,8 @@ agent-standards/
 
 ## Consuming This Repo
 
-Consume via git submodule at `.standards/` pinned to a SemVer tag, or via pinned sync snapshot:
+Consume via git submodule at `.standards/` pinned to a SemVer tag, or via pinned
+sync snapshot:
 
 ```bash
 # Add as submodule pinned to a SemVer tag (see CONVENTIONS.md for the layout)
