@@ -1,6 +1,6 @@
 # task-pins - Pinned task dependencies for .standards
 
-# keep in sync with standards/toolchain/tool-pins.toml
+# keep in sync with root mise.toml [tasks]
 
 # Scripts directory - available at .standards/scripts/
 # Portfolio repos can run: mise run -config .standards/scripts/... or source the scripts directly

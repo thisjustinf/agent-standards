@@ -12,17 +12,17 @@ tags: [architecture, adr, documentation]
 Produce a new Architecture Decision Record (ADR) following the repo's ADR convention and ensure bidirectional supersession link integrity.
 
 ## Prerequisites
-- Access to `standards/docs/adr/` directory
-- Knowledge of the ADR template format (see `standards/templates/adr-template.md`)
+- Access to `docs/adr/` directory (in this repo; consumers use their own `docs/adr/`)
+- Knowledge of the ADR template format (see `docs/adr/0000-template.md`)
 - Access to `mise run` for validation
 
 ## Commands
-- `mise run adr-author` - scaffold a new ADR with frontmatter, status, context, decision, consequences, and supersession fields
-- `mise run diff-audit` - validate ADR supersession links are bidirectional
-- `mise run standards:selftest` - prove ADR policy holds (no missing links, no expired exceptions)
+- `adr-author` skill - scaffold a new ADR with frontmatter, status, context, decision, consequences, and supersession fields
+- `diff-audit` skill - validate ADR supersession links are bidirectional
+- `mise run standards_selftest` - prove ADR policy holds (no missing links, no expired exceptions)
 
 ## Output
-- New file: `standards/docs/adr/NNNN-title.md`
+- New file: `docs/adr/NNNN-<slug>.md`
 - Updated ADR graph with new node and edges
 
 ## Risks

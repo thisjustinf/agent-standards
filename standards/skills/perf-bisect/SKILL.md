@@ -18,9 +18,9 @@ Perform bisection-driven performance regression testing. Bisect commits that int
 - Git history access
 
 ## Commands
-- `mise run perf-bisect` - given a range of commits, bisect for performance regression, measure timing, print `TEST_SEED=<seed>` for reproducibility
+- `perf-bisect` skill - given a range of commits, bisect for performance regression, measure timing, print `TEST_SEED=<seed>` for reproducibility
 - `mise run test` - run the deterministic test suite with printed seed
-- `mise run agent-guard` - record bisection tool usage in receipt
+- `mise run agent_guard` - record bisection tool usage in receipt
 
 ## Output
 - Commit range that introduced the performance regression
