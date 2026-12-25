@@ -6,39 +6,39 @@ related directories: `standards/` and `.standards/`.
 
 ## Background
 
-This repository (`agent-standards`) is designed to be consumed by portfolio repos
-via a git submodule mounted at `.standards/`. The naming convention, while
+This repository (`agent-standards`) is designed to be consumed by portfolio
+repos via a git submodule mounted at `.standards/`. The naming convention, while
 visually similar, serves two distinct purposes.
 
 ## `standards/` (visible, git-tracked)
 
 - **Purpose**: The source code directory that contains the foundation's source
-  files. This is what gets versioned, committed, and pushed to GitHub.
+    files. This is what gets versioned, committed, and pushed to GitHub.
 - **What it contains**: `skills/` (the six `SKILL.md` contracts), `evals/`
-  (deterministic evaluation fixtures), and `slice-allowlist.toml`
-  (per-worktree writeable paths + allowed commands).
+    (deterministic evaluation fixtures), and `slice-allowlist.toml` (per-worktree
+    writeable paths + allowed commands).
 - **Who edits it**: The foundation maintainer only.
 - **How it's updated**: Maintainer commits to `main`, pushes git tags, portfolio
-  repos pull via `git submodule update --remote`.
+    repos pull via `git submodule update --remote`.
 - **Example path**: `standards/skills/adr-author/SKILL.md`,
-  `standards/slice-allowlist.toml`
+    `standards/slice-allowlist.toml`
 
 ## `.standards/` (hidden, submodule directory)
 
 - **Purpose**: The directory that git submodules are mounted into. Portfolio repos
-  run `git submodule add git@github.com:thisjustinf/agent-standards.git .standards`
-  to create this directory.
-- **What it contains**: The consumable payload checked into this repo at a
-  release tag: `arch/policy.toml`, `configs/` (per-language adapter configs),
-  `scripts/` (17 scripts in organized groups — the source of truth behind the
-  root `scripts/` symlinks), `standards.toml`, and `task-pins.toml`.
+    run `git submodule add git@github.com:thisjustinf/agent-standards.git
+    .standards` to create this directory.
+- **What it contains**: The consumable payload checked into this repo at a release
+    tag: `arch/policy.toml`, `configs/` (per-language adapter configs), `scripts/`
+    (17 scripts in organized groups — the source of truth behind the root
+    `scripts/` symlinks), `standards.toml`, and `task-pins.toml`.
 - **Who edits it**: The foundation maintainer edits it here in this repo;
-  portfolio repo developers only update it via submodule/sync pin updates.
+    portfolio repo developers only update it via submodule/sync pin updates.
 - **How it's updated**: Portfolio repo runs `git submodule update --remote` (or
-  `--init --recursive`) to pull the latest from the foundation, or syncs a
-  pinned snapshot of this directory.
+    `--init --recursive`) to pull the latest from the foundation, or syncs a
+    pinned snapshot of this directory.
 - **Example path**: `.standards/arch/policy.toml`,
-  `.standards/scripts/core/verify.sh`
+    `.standards/scripts/core/verify.sh`
 
 ## Why the Names Are Similar
 
@@ -48,16 +48,17 @@ repository** at **two different stages of the consumption lifecycle**:
 - `standards/` = the **source** (what's tracked in git, what maintainers edit)
 - `.standards/` = the **submodule** (what portfolio repos **consume**)
 
-The similarity is deliberate to emphasize that they represent the same repository
-at different stages of the workflow. However, the dot prefix on `.standards/`
-signals "this is a special git submodule directory" per git conventions.
+The similarity is deliberate to emphasize that they represent the same
+repository at different stages of the workflow. However, the dot prefix on
+`.standards/` signals "this is a special git submodule directory" per git
+conventions.
 
 ## How to Remember the Difference
 
 | Remember this... | Means... |
 | ----------------- | ---------- |
-| `standards/` (no dot) | Source code, maintained by foundation, versioned in GitHub |
-| `.standards/` (dot) | Submodule directory, consumed by portfolio repos, updated via submodule update |
+| `standards/` (no dot) | Foundation source: skills, evals, allowlist |
+| `.standards/` (dot) | Consumable payload: policy, configs, scripts |
 
 A simple mnemonic: **dot = consumed, no dot = source**.
 
@@ -70,7 +71,7 @@ A simple mnemonic: **dot = consumed, no dot = source**.
 git add standards/skills/new-skill/SKILL.md
 git commit -m "add new-skill"
 git push origin main
-mise run release -- --gh-release   # CHANGELOG + version bump + signed tag + GitHub Release
+mise run release -- --gh-release   # CHANGELOG + signed tag + GH Release
 ```
 
 ### Portfolio Repo Consumer
@@ -90,4 +91,4 @@ mise run pre-pr   # Run local gates
 - Both live in this repo; portfolio repos vendor `.standards/` at a pinned tag
 - The dot prefix on `.standards/` is a git convention for submodule directories
 - This design allows the foundation to version and push changes, while portfolio
-  repos consume them at their own pace via submodule updates
+    repos consume them at their own pace via submodule updates

@@ -16,3 +16,8 @@ test = "bash scripts/core/test.sh"
 agent_guard = "bash scripts/core/agent-guard.sh"
 skills = "bash scripts/skills/skills.sh"
 release = "bash scripts/governance/release.sh"
+
+[tools]
+"npm:markdownlint-cli2" = "0.25.0"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"

@@ -45,8 +45,10 @@ if command -v markdownlint-cli2 &>/dev/null; then
 		fi
 		lint_output="$(cd "$ROOT_DIR" && markdownlint-cli2 "${lint_args[@]}" "${md_files[@]}" 2>&1)" && lint_status=0 || lint_status=$?
 		if [ "$lint_status" -ne 0 ]; then
-			echo "! markdownlint-cli2 issues detected (review)"
-			echo "$lint_output" | head -n 20
+			echo "ERROR: markdownlint-cli2 issues detected (fail-closed;"
+			echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
+			echo "$lint_output" | head -n 50
+			exit 1
 		else
 			echo "markdownlint-cli2: OK"
 		fi

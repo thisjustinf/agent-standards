@@ -131,16 +131,16 @@ else
 	echo "! No guard/policy.toml; skipping guard checks"
 fi
 
-# Docs checks
+# Docs checks (markdownlint fail-closed via docs.sh)
 
 echo "-> docs checks"
-if [ -f "$STANDARDS_DIR/scripts/check-docs.sh" ]; then
-	if ! bash "$STANDARDS_DIR/scripts/check-docs.sh"; then
+if [ -f "$SCRIPT_DIR/../docs/docs.sh" ]; then
+	if ! bash "$SCRIPT_DIR/../docs/docs.sh"; then
 		echo "docs checks failed"
 		exit 1
 	fi
 else
-	echo "! No check-docs.sh; skipping docs structural checks"
+	echo "! No docs.sh; skipping docs structural checks"
 fi
 
 echo "=== verify: all fast checks passed ==="
