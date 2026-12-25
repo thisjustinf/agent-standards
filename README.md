@@ -74,6 +74,8 @@ agent-standards/
 │   ├── evals/           # Deterministic evaluation fixtures (LLM judges non-gating)
 │   └── slice-allowlist.toml  # Per-worktree writeable paths + allowed commands
 ├── docs/adr/            # ADRs 0000-0006 (0000 is the template)
+├── tests/               # consumer-smoke.sh: fresh-repo consumption test
+│                        # (run via `mise run test`)
 ├── .github/
 │   ├── workflows/verify.yml  # verify on push; PR jobs on PRs
 │   ├── pull_request_template.md
