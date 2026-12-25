@@ -1,10 +1,25 @@
 # Changelog
 
-<!-- markdownlint-disable MD001 -->
+<!-- markdownlint-disable MD001 MD012 MD013 -->
 
-All notable changes to this project will be documented in this file. See
-[standard-version](https://github.com/conventional-changelog/standard-version)
-for commit guidelines.
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+### [0.1.5](https://github.com/thisjustinf/agent-standards/compare/v0.1.4...v0.1.5) (2026-12-25)
+
+
+### Features
+
+* **bootstrap:** fix payload resolution and add consumer smoke test ([a0ef362](https://github.com/thisjustinf/agent-standards/commit/a0ef3624fff49d24fa5e91fc9903a2987cd7d30f9fefb5ee144e010a0baacbda))
+* **scripts:** mirror organized script groups at root and fix CI ([b35eddd](https://github.com/thisjustinf/agent-standards/commit/b35edddf219de4e7f850af5b7ac4dc7b63820317bec20f9c78f3ec4472e0e4f9))
+
+
+### Bug Fixes
+
+* **docs:** clean markdownlint issues and enforce lint fail-closed ([dd2201e](https://github.com/thisjustinf/agent-standards/commit/dd2201e200a6479f07e966cffcdb1a209e6ff2f0a66ea5d72784d1cbadbe32b4))
+* **release:** preserve markdownlint MD001 exemption in generated CHANGELOG header ([e6f921c](https://github.com/thisjustinf/agent-standards/commit/e6f921c808b59f524a249cb0f29544bffa47a8173d28746be44152cecbf3ab67))
+* **scripts:** make gates fail-closed and pin all gate tools ([#1](https://github.com/thisjustinf/agent-standards/issues/1)) ([14dbf66](https://github.com/thisjustinf/agent-standards/commit/14dbf66b5ce92e6a9c787182bbb232531c434de47c5ac300cc418112bf8079e8))
+* **scripts:** scope docs lint to tracked markdown and make pstack CLI optional ([67190de](https://github.com/thisjustinf/agent-standards/commit/67190de2e1d35dd14402a2310784d660a7a93d8bf44152acbfd235877a69093c))
+* **ssh:** correct allowed_signers to thisjustinf_signing key ([ef9f2c8](https://github.com/thisjustinf/agent-standards/commit/ef9f2c849a85f1613fce0f050c691c7e7b9c95baef080ffd6b7bac9e4d38439e))
 
 ### [0.1.4](https://github.com/thisjustinf/agent-standards/compare/v0.1.3...v0.1.4) (2026-12-25)
 
