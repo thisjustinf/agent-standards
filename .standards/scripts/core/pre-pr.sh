@@ -144,12 +144,14 @@ echo "agent-guard: PASSED."
 # --- 7. standards:selftest (if in standards repo or payload changed) ---
 
 echo "-> standards:selftest"
+SELFTEST_RESULT="skipped (not in standards repo)"
 if [ -f "$STANDARDS_DIR/scripts/governance/standards-selftest.sh" ]; then
 	if ! bash "$STANDARDS_DIR/scripts/governance/standards-selftest.sh"; then
 		echo "standards:selftest failed"
 		exit 1
 	fi
 	echo "standards:selftest: PASSED."
+	SELFTEST_RESULT="PASS"
 else
 	echo "! No standards-selftest.sh; skipping (only in standards repo)"
 fi
@@ -157,17 +159,24 @@ fi
 # --- 8. Evidence block output ---
 
 echo "-> Generating evidence block for PR body..."
+if [ "${CHANGED_INTEGRATION:-0}" -gt 0 ]; then
+	VERIFY_INT_RESULT="required (passed)"
+else
+	VERIFY_INT_RESULT="not required (no integration paths touched)"
+fi
+CHANGED_COUNT=$(printf '%s\n' "$CHANGED_FILES" | grep -c . || true)
 EVIDENCE=$(
 	cat <<EOF
-pr-evidence
-branch: $BRANCH
-base: $BASE
-verify: PASS
-test: PASS (seed captured)
-verify-int: ${CHANGED_INTEGRATION:+required} ${CHANGED_INTEGRATION:+failed-if-docker-missing}
-agent-guard: PASS (no suppressed rules)
-changed-files: $(echo "$CHANGED_FILES" | wc -l | tr -d ' ')
-evidence-end
+| Check | Result |
+| --- | --- |
+| Branch | \`$BRANCH\` |
+| Base commit | \`$BASE\` |
+| Changed files | $CHANGED_COUNT |
+| verify | PASS |
+| test | PASS (seed captured) |
+| verify-int | $VERIFY_INT_RESULT |
+| agent-guard | PASS (no suppressed rules) |
+| standards_selftest | $SELFTEST_RESULT |
 EOF
 )
 
@@ -177,6 +186,7 @@ echo "$EVIDENCE"
 
 echo ""
 echo "=== pre-pr: ALL CHECKS PASSED ==="
-echo "Copy the evidence block above into your PR body."
+echo "Copy the evidence table above into your PR body between the"
+echo "pr-contract evidence markers (see .github/pull_request_template.md)."
 echo "Then run: mise run pr:contract -- --title \"<title>\" --body-file <pr-body-file>"
 echo "Then: git push origin $BRANCH"
