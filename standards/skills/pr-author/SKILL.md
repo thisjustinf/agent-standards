@@ -36,9 +36,10 @@ completed change for review/merge.
   `pr_contract`): `Ref:`, `ADR:` or `No-ADR:` with a reason,
   `Flags:`, `Rollback:`, `Migration/data:`, `Review focus:`,
   `Conditional checks:` (or `Not required: <paths untouched>`)
-- Paste the `mise run pre-pr` output between the
+- Paste the `mise run pre-pr` evidence table between the
   `pr-contract:evidence:start` and `pr-contract:evidence:end`
-  markers; never edit evidence to look greener than it was
+  markers (not inside a code fence, so it renders as a table);
+  never edit evidence to look greener than it was
 - Title must be Conventional Commits matching the branch type:
   `<type>(<scope>): <summary>`; `adr/*` branches must use
   `docs(adr): <summary>`
