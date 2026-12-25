@@ -5,6 +5,7 @@
 # bidirectional Supersedes/Superseded-by link checks
 
 # Offline-first; online only when STANDARDS_DOCS_ONLINE=1
+# Lint is check-only unless STANDARDS_DOCS_FIX=1 (auto-fix tracked .md only)
 
 set -euo pipefail
 
@@ -14,14 +15,41 @@ STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 
 echo "=== docs: documentation drift checks ==="
 
-# markdownlint-cli2
+# markdownlint-cli2 — tracked Markdown files only, never the whole tree.
+# Passing $ROOT_DIR made cli2 lint (and --fix) non-Markdown files such as
+# .git/config, *.toml, and .github/allowed_signers, corrupting them.
+# Check-only by default; set STANDARDS_DOCS_FIX=1 to auto-fix tracked .md.
 
 if command -v markdownlint-cli2 &>/dev/null; then
-	echo "-> markdownlint-cli2 on all repo .md files"
-	if ! markdownlint-cli2 "$ROOT_DIR" --fix 2>&1 | grep -q "No issues found"; then
-		echo "! markdownlint-cli2 issues detected (review)"
+	echo "-> markdownlint-cli2 on tracked .md files"
+	md_files=()
+	if git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+		while IFS= read -r f; do
+			md_files+=("$f")
+		done < <(git -C "$ROOT_DIR" ls-files '*.md' ':(exclude).agent-receipts/**')
+	fi
+	# Include payload Markdown under .standards/ (submodule contents are
+	# not listed by the consumer repo's `git ls-files`).
+	if [ -d "$ROOT_DIR/.standards" ]; then
+		while IFS= read -r f; do
+			md_files+=(".standards/${f#"$ROOT_DIR"/.standards/}")
+		done < <(find "$ROOT_DIR/.standards" -name '*.md' -type f | sort)
+	fi
+	if [ "${#md_files[@]}" -eq 0 ]; then
+		echo "! markdownlint-cli2: no tracked .md files found; skipping lint"
 	else
-		echo "markdownlint-cli2: OK"
+		lint_args=()
+		if [ "${STANDARDS_DOCS_FIX:-0}" = "1" ]; then
+			lint_args+=(--fix)
+			echo "  STANDARDS_DOCS_FIX=1: auto-fixing tracked .md files"
+		fi
+		lint_output="$(cd "$ROOT_DIR" && markdownlint-cli2 "${lint_args[@]}" "${md_files[@]}" 2>&1)" && lint_status=0 || lint_status=$?
+		if [ "$lint_status" -ne 0 ]; then
+			echo "! markdownlint-cli2 issues detected (review)"
+			echo "$lint_output" | head -n 20
+		else
+			echo "markdownlint-cli2: OK"
+		fi
 	fi
 else
 	echo "! markdownlint-cli2 not installed; skipping lint"
@@ -63,7 +91,10 @@ echo "All referenced mise tasks exist."
 # ADR Supersedes/Superseded-by bidirectional link check
 
 echo "-> Checking ADR supersession links..."
-ADR_DIR="${STANDARDS_DIR}/docs/adr"
+ADR_DIR="$ROOT_DIR/docs/adr"
+if [ ! -d "$ADR_DIR" ]; then
+	ADR_DIR="${STANDARDS_DIR}/docs/adr"
+fi
 if [ -d "$ADR_DIR" ]; then
 	adr_files=($(ls "$ADR_DIR"/*.md 2>/dev/null || true))
 	for adr in "${adr_files[@]}"; do
