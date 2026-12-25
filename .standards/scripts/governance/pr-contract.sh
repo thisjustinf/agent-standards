@@ -82,6 +82,18 @@ fi
 
 echo "  Title (Conventional Commits): OK"
 
+# Template headings (body must start from .github/pull_request_template.md;
+# see the pr-author skill)
+
+for heading in '# Pull Request' '## Summary' '## Scope & links' '## Risk & rollback' '## Verification' '## Review focus'; do
+	if ! echo "$BODY" | grep -qxF "$heading"; then
+		echo "FAIL: Missing template heading '$heading'."
+		echo "Start from .github/pull_request_template.md (see the pr-author skill)."
+		exit 1
+	fi
+done
+echo "  Template headings: OK"
+
 # Required body sections
 
 HAS_REF=false

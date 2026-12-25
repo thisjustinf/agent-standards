@@ -27,4 +27,5 @@ paste output of `mise run pre-pr` here
 Conditional checks:
 
 ## Review focus
-<!-- Where to look first, known gaps, out-of-scope items. -->
+
+Review focus: <!-- Where to look first, known gaps, out-of-scope items. -->

@@ -19,9 +19,9 @@ Systems, Backend, Full-Stack AI.
     fan-in hubs (>8 incoming edges).
 - **Documentation Drift Offline-First**: `lychee --offline` by default; nightly
     online links; bidirectional `Supersedes`/`Superseded by` ADR link checks.
-- **Agent & Governance**: Six versioned `SKILL.md` contracts (`adr-author`,
+- **Agent & Governance**: Seven versioned `SKILL.md` contracts (`adr-author`,
     `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`,
-    `perf-bisect`); no `CODEOWNERS` approval requirement (solo maintainer);
+    `perf-bisect`, `pr-author`); no `CODEOWNERS` approval requirement (solo maintainer);
     required status checks gate merges, not approval counts.
 - **Supply-Chain Determinism**: Ecosystem lockfiles (`mise.lock`, language
     lockfiles), digest-pinned base images, `SOURCE_DATE_EPOCH` reproducible
@@ -69,8 +69,8 @@ agent-standards/
 ├── scripts/             # Root mirror of .standards/scripts/ groupings (symlinks;
 │                        # mise tasks invoke these paths)
 ├── standards/           # Foundation source (see CONVENTIONS.md)
-│   ├── skills/          # 6 SKILL.md contracts (adr-author, spec-to-slices, diff-audit,
-│   │                    #  runtime-triage, incident-postmortem, perf-bisect)
+│   ├── skills/          # 7 SKILL.md contracts (adr-author, spec-to-slices, diff-audit,
+│   │                    #  runtime-triage, incident-postmortem, perf-bisect, pr-author)
 │   ├── evals/           # Deterministic evaluation fixtures (LLM judges non-gating)
 │   └── slice-allowlist.toml  # Per-worktree writeable paths + allowed commands
 ├── docs/adr/            # ADRs 0000-0006 (0000 is the template)
