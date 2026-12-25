@@ -19,9 +19,8 @@ Flags: Rollback: Migration/data:
             required: <paths untouched>`)
 
 <!-- pr-contract:evidence:start -->
-```text
-paste output of `mise run pre-pr` here
-```
+paste the evidence table from `mise run pre-pr` here (not fenced,
+so it renders as a table)
 <!-- pr-contract:evidence:end -->
 
 Conditional checks:
