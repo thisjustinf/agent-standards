@@ -28,6 +28,14 @@ docker = {
 # Portfolio repos can invoke tasks via: mise run -SCRIPTS_DIR=.standards/scripts <task>
 # Or source scripts directly: source .standards/scripts/<task>.sh
 
+# Script organization:
+# bootstrap/   - Initialization (bootstrap.sh)
+# core         - Essential gate checks (pre-pr, verify, guard, arch, test)
+# docs         - Documentation checks (docs.sh, diag.sh)
+# governance   - Release, audit, contract (pr-contract, release, repo-audit, standards-selftest)
+# infra        - Infrastructure operations (up, down, verify-integration)
+# skills       - Install/verify foundation + pstack skills (skills.sh)
+
 # Task availability (matching root mise.toml tasks):
 # bootstrap, verify, verify-int, arch, guard, docs, diag, up, down,
 # pre-pr, standards_selftest, pr_contract, repo_audit, test, agent_guard, skills
