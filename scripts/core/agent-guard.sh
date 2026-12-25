@@ -1,0 +1,1 @@
+../../.standards/scripts/core/agent-guard.sh

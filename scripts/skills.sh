@@ -1,1 +1,0 @@
-../.standards/scripts/skills/skills.sh

@@ -1,0 +1,1 @@
+../../.standards/scripts/core/pre-pr.sh
