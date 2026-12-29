@@ -4,8 +4,19 @@
 
 set -euo pipefail
 
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
+if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD_ROOT/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/output.sh"
+
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
 STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
+
+require_tool rg "diag scans generated bundles with ripgrep"
 
 echo "=== diag: collecting diagnostics bundle ==="
 
@@ -51,7 +62,7 @@ EOF
 # Redaction check
 
 echo "-> Checking for unredacted secrets in bundle..."
-if grep -ri -E '(sk_live_|api_key|secret[^\s]{20,}|token=[^&\s]+)' "$BUNDLE_DIR" 2>/dev/null | grep -v ".json" >/dev/null; then
+if rg -qi --hidden -e 'sk_live_' -e 'api_key' -e 'secret[^\s]{20,}' -e 'token=[^&\s]+' --glob '!*.json' "$BUNDLE_DIR" >/dev/null 2>&1; then
 	echo "! WARNING: Possible unredacted secrets in bundle directory"
 	rm -rf "$BUNDLE_DIR"
 	exit 1

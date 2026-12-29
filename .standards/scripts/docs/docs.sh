@@ -10,8 +10,20 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
+if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD_ROOT/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/output.sh"
+
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd) )"
 STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
+
+require_tool fd "docs discovers Markdown and ADR files with fd"
+require_tool rg "docs checks task and ADR references with ripgrep"
 
 echo "=== docs: documentation drift checks ==="
 
@@ -32,13 +44,13 @@ if command -v markdownlint-cli2 &>/dev/null; then
 	# not listed by the consumer repo's `git ls-files`).
 	if [ -d "$ROOT_DIR/.standards" ]; then
 		while IFS= read -r f; do
-			md_files+=(".standards/${f#"$ROOT_DIR"/.standards/}")
-		done < <(find "$ROOT_DIR/.standards" -name '*.md' -type f | sort)
+			md_files+=(".standards/${f#./}")
+		done < <(cd "$ROOT_DIR/.standards" && fd --type f --extension md --hidden . . 2>/dev/null | sort)
 	fi
 	if [ "${#md_files[@]}" -eq 0 ]; then
 		while IFS= read -r f; do
-			md_files+=("${f#"$ROOT_DIR"/}")
-		done < <(find "$ROOT_DIR" -name '*.md' -type f -not -path '*/.git/*' -not -path '*/node_modules/*' -not -path '*/.agent-receipts/*' | sort)
+			md_files+=("${f#./}")
+		done < <(cd "$ROOT_DIR" && fd --type f --extension md --hidden --exclude .git --exclude node_modules --exclude .agent-receipts . . 2>/dev/null | sort)
 	fi
 	if [ "${#md_files[@]}" -eq 0 ]; then
 		echo "! markdownlint-cli2: no tracked .md files found; skipping lint"
@@ -52,7 +64,7 @@ if command -v markdownlint-cli2 &>/dev/null; then
 		if [ "$lint_status" -ne 0 ]; then
 			echo "ERROR: markdownlint-cli2 issues detected (fail-closed;"
 			echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
-			echo "$lint_output" | head -n 50
+			trim_text "$lint_output"
 			exit 1
 		else
 			echo "markdownlint-cli2: OK"
@@ -69,18 +81,19 @@ if command -v lychee &>/dev/null; then
 	echo "-> lychee offline link check"
 	if [ "${STANDARDS_DOCS_ONLINE:-0}" = "1" ]; then
 		echo "  STANDARDS_DOCS_ONLINE=1: including external URLs"
-		if ! lychee --offline "$ROOT_DIR" 2>&1; then
-			echo "lychee: broken links found"
-			exit 1
-		fi
 	else
 		echo "  STANDARDS_DOCS_ONLINE not set: offline-only mode (no external URLs)"
-		if ! lychee --offline "$ROOT_DIR" 2>&1; then
-			echo "lychee: broken links found"
-			exit 1
-		else
-			echo "lychee offline: OK"
-		fi
+	fi
+	lychee_output=$(lychee --offline "$ROOT_DIR" 2>&1) && lychee_status=0 || lychee_status=$?
+	if [ "$lychee_status" -ne 0 ]; then
+		echo "lychee: broken links found"
+		trim_text "$lychee_output"
+		exit 1
+	fi
+	if [ "${STANDARDS_DOCS_ONLINE:-0}" = "1" ]; then
+		echo "lychee online: OK"
+	else
+		echo "lychee offline: OK"
 	fi
 else
 	echo "FATAL: lychee not installed; cannot run offline link check (run via mise)"
@@ -106,18 +119,17 @@ if [ ! -d "$ADR_DIR" ]; then
 	ADR_DIR="${STANDARDS_DIR}/docs/adr"
 fi
 if [ -d "$ADR_DIR" ]; then
-	adr_files=($(ls "$ADR_DIR"/*.md 2>/dev/null || true))
-	for adr in "${adr_files[@]}"; do
-		if grep -i "supersedes" "$adr" >/dev/null 2>&1; then
-			target=$(grep -i "supersedes" "$adr" | head -1 | awk '{print $2}' | tr -d "[]")
+	while IFS= read -r adr; do
+		if rg -qi "supersedes" "$adr" 2>/dev/null; then
+			target=$(rg -i "supersedes" "$adr" | head -n 1 | awk '{print $2}' | tr -d "[]")
 			if [ -n "$target" ] && [ -f "$ADR_DIR/${target}.md" ]; then
-				if ! grep -i "superseded by" "$ADR_DIR/${target}.md" >/dev/null 2>&1; then
+				if ! rg -qi "superseded by" "$ADR_DIR/${target}.md" 2>/dev/null; then
 					echo "! ADR ${target}.md missing 'Superseded by' link to $adr"
 					echo "  (v1: flagged, not blocking)"
 				fi
 			fi
 		fi
-	done
+	done < <(fd --type f --extension md . "$ADR_DIR" 2>/dev/null | sort)
 	echo "ADR supersession checks complete."
 else
 	echo "! No docs/adr/ directory found"

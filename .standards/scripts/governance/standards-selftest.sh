@@ -15,7 +15,7 @@ echo "Test 1: missing mise.toml..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/mise.toml"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without mise.toml"
 	rm -rf "$tmpdir"
 	exit 1
@@ -30,7 +30,7 @@ echo "Test 2: missing scripts/core/verify.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/scripts/core/verify.sh"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without verify.sh"
 	rm -rf "$tmpdir"
 	exit 1
@@ -45,7 +45,7 @@ echo "Test 3: missing scripts/core/arch.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/scripts/core/arch.sh"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without arch.sh"
 	rm -rf "$tmpdir"
 	exit 1
@@ -60,7 +60,7 @@ echo "Test 4: missing scripts/core/guard.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/scripts/core/guard.sh"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without guard.sh"
 	rm -rf "$tmpdir"
 	exit 1
@@ -75,7 +75,7 @@ echo "Test 5: missing scripts/docs/docs.sh..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/scripts/docs/docs.sh"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without docs.sh"
 	rm -rf "$tmpdir"
 	exit 1
@@ -90,7 +90,7 @@ echo "Test 6: missing AGENTS.md..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/AGENTS.md"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without AGENTS.md"
 	rm -rf "$tmpdir"
 	exit 1
@@ -105,7 +105,7 @@ echo "Test 7: missing REVIEW.md..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/REVIEW.md"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without REVIEW.md"
 	rm -rf "$tmpdir"
 	exit 1
@@ -120,7 +120,7 @@ echo "Test 8: missing .standards/arch/policy.toml..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm "$tmpdir/agent-standards-test/.standards/arch/policy.toml"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without arch/policy.toml"
 	rm -rf "$tmpdir"
 	exit 1
@@ -135,7 +135,7 @@ echo "Test 9: missing .github/workflows/verify.yml..."
 tmpdir=$(mktemp -d)
 cp -a "$ROOT_DIR" "$tmpdir/agent-standards-test"
 rm -rf "$tmpdir/agent-standards-test/.github/workflows/verify.yml"
-if mise -C "$tmpdir/agent-standards-test" run verify 2>/dev/null; then
+if mise -C "$tmpdir/agent-standards-test" run verify >/dev/null 2>&1; then
 	echo "  FAIL: verify should have failed without .github/workflows/verify.yml"
 	rm -rf "$tmpdir"
 	exit 1

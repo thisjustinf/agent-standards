@@ -30,7 +30,7 @@ visually similar, serves two distinct purposes.
     .standards` to create this directory.
 - **What it contains**: The consumable payload checked into this repo at a release
     tag: `arch/policy.toml`, `configs/` (per-language adapter configs), `scripts/`
-    (18 scripts in organized groups — the source of truth behind the root
+    (19 scripts in organized groups — the source of truth behind the root
     `scripts/` symlinks), `standards.toml`, and `task-pins.toml`.
 - **Who edits it**: The foundation maintainer edits it here in this repo;
     portfolio repo developers only update it via submodule/sync pin updates.
