@@ -7,31 +7,31 @@ Systems, Backend, Full-Stack AI.
 ## Philosophy
 
 - **Trunk-Based Development**: Single `main` branch, always releasable; releases
-    via immutable SemVer tags.
+  via immutable SemVer tags.
 - **Polyglot Toolchain**: `mise` pins runtimes and exposes 17 uniform tasks (see
-    `mise.toml` and `CONVENTIONS.md`): `bootstrap`, `verify`, `verify-int`,
-    `arch`, `guard`, `docs`, `diag`, `up`, `down`, `pre-pr`, `test`, `release`,
-    `skills`, `agent_guard`, `pr_contract`, `repo_audit`, `standards_selftest`.
+  `mise.toml` and `CONVENTIONS.md`): `bootstrap`, `verify`, `verify-int`,
+  `arch`, `guard`, `docs`, `diag`, `up`, `down`, `pre-pr`, `test`, `release`,
+  `skills`, `agent_guard`, `pr_contract`, `repo_audit`, `standards_selftest`.
 - **Deterministic & Fail-Closed**: Every check exits non-zero on failure; no
-    silent retries; no weakened rules.
+  silent retries; no weakened rules.
 - **Anti-Pattern Enforcement**: Banned grab-bag modules (`utils`, `helpers`,
-    `common`, `misc`, `shared` without ADR exception); dependency cycles; high
-    fan-in hubs (>8 incoming edges).
+  `common`, `misc`, `shared` without ADR exception); dependency cycles; high
+  fan-in hubs (>8 incoming edges).
 - **Documentation Drift Offline-First**: `lychee --offline` by default; nightly
-    online links; bidirectional `Supersedes`/`Superseded by` ADR link checks.
+  online links; bidirectional `Supersedes`/`Superseded by` ADR link checks.
 - **Agent & Governance**: Seven versioned `SKILL.md` contracts (`adr-author`,
-    `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`,
-    `perf-bisect`, `pr-author`); no `CODEOWNERS` approval requirement (solo maintainer);
-    required status checks gate merges, not approval counts.
+  `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`,
+  `perf-bisect`, `pr-author`); no `CODEOWNERS` approval requirement (solo maintainer);
+  required status checks gate merges, not approval counts.
 - **Supply-Chain Determinism**: Ecosystem lockfiles (`mise.lock`, language
-    lockfiles), digest-pinned base images, `SOURCE_DATE_EPOCH` reproducible
-    builds, content-addressed cache keys.
+  lockfiles), digest-pinned base images, `SOURCE_DATE_EPOCH` reproducible
+  builds, content-addressed cache keys.
 - **Agent & Git Receipts**: `agent-guard.sh` writes versioned JSON+Markdown
-    receipts (touched files, allowlist status, seeds, checks run); linear `main`
-    history; signed release tags.
+  receipts (touched files, allowlist status, seeds, checks run); linear `main`
+  history; signed release tags.
 - **Tooling**: `standard-version` generates CHANGELOG.md and SemVer tags from
-    Conventional Commits; `scripts/skills/skills.sh` provides
-    status/install/verify for foundation + pstack AI agent skills; `mise run
+  Conventional Commits; `scripts/skills/skills.sh` provides
+  status/install/verify for foundation + pstack AI agent skills; `mise run
     release` automates CHANGELOG + version bump + signed tag.
 
 ## Quick Start
@@ -45,7 +45,7 @@ mise run verify          # fast static checks (no unit tests)
 mise run test            # shuffled unit tests with seed print
 mise run arch            # architecture policy checks
 mise run guard           # anti-pattern + secret/PII scans
-mise run docs            # markdownlint, lychee offline, ADR links
+mise run docs            # oxfmt, markdownlint, lychee offline, ADR links
 mise run pre-pr          # full PR gate (git hygiene + verify + test + guard + evidence)
 
 # Or run individual checks
