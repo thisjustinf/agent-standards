@@ -1,6 +1,7 @@
 # Pull Request
 
 ## Summary
+
 <!-- What changed and why, in 1–3 sentences. -->
 
 ## Scope & links
@@ -19,6 +20,7 @@ Flags: Rollback: Migration/data:
             required: <paths untouched>`)
 
 <!-- pr-contract:evidence:start -->
+
 paste the evidence table from `mise run pre-pr` here (not fenced,
 so it renders as a table)
 <!-- pr-contract:evidence:end -->

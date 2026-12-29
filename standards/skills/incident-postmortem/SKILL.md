@@ -6,6 +6,7 @@ disable_model_invocation: true
 version: "0.1.0"
 tags: [incident, postmortem, root-cause]
 ---
+
 # incident-postmortem Skill
 
 ## Purpose
@@ -24,16 +25,16 @@ owners and deadlines.
 ## Commands
 
 - `incident-postmortem` skill - scaffold a post-mortem report with required
-    sections: timeline, impact, root cause, action items, recurrence prevention
+  sections: timeline, impact, root cause, action items, recurrence prevention
 - `mise run agent_guard` - record post-mortem tool usage in receipt
 - `mise run standards_selftest` - prove incident process policy holds (no expired
-    quarantines, no secret leaks in records)
+  quarantines, no secret leaks in records)
 
 ## Output
 
 - Post-mortem report document
 - Action items with owners and deadlines (≤14 days for fixes, ≤30 days for
-    preventative changes)
+  preventative changes)
 - Updated incident process documentation
 
 ## Risks
@@ -45,9 +46,9 @@ owners and deadlines.
 ## Notes
 
 - All action items with code/data changes must have a corresponding rollback/repin
-    plan
+  plan
 - Incident post-mortems must reference the ADRs that were violated or confirmed
 - Quarantine entries must have issue links and reasons; no automatic expiry, but
-    expired entries fail `guard`
+  expired entries fail `guard`
 
 ---

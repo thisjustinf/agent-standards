@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# docs - markdownlint-cli2, lychee offline (default), path/task/ADR reference checks
+# docs - oxfmt, markdownlint-cli2, lychee offline (default), path/task/ADR reference checks
 
 # bidirectional Supersedes/Superseded-by link checks
 
@@ -24,55 +24,76 @@ STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 
 require_tool fd "docs discovers Markdown and ADR files with fd"
 require_tool rg "docs checks task and ADR references with ripgrep"
+require_tool oxfmt "docs checks Markdown formatting with oxfmt"
 
 echo "=== docs: documentation drift checks ==="
 
-# markdownlint-cli2 — tracked Markdown files only, never the whole tree.
-# Passing $ROOT_DIR made cli2 lint (and --fix) non-Markdown files such as
-# .git/config, *.toml, and .github/allowed_signers, corrupting them.
-# Check-only by default; set STANDARDS_DOCS_FIX=1 to auto-fix tracked .md.
+# Format/lint tracked Markdown files only, never the whole tree.
+# Passing $ROOT_DIR would process non-Markdown files such as .git/config,
+# *.toml, and .github/allowed_signers.
+# Check-only by default; set STANDARDS_DOCS_FIX=1 to format/lint-fix tracked .md.
 
-if command -v markdownlint-cli2 &>/dev/null; then
-	echo "-> markdownlint-cli2 on tracked .md files"
-	md_files=()
-	if git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-		while IFS= read -r f; do
-			md_files+=("$f")
-		done < <(git -C "$ROOT_DIR" ls-files '*.md' ':(exclude).agent-receipts/**')
-	fi
-	# Include payload Markdown under .standards/ (submodule contents are
-	# not listed by the consumer repo's `git ls-files`).
-	if [ -d "$ROOT_DIR/.standards" ]; then
-		while IFS= read -r f; do
-			md_files+=(".standards/${f#./}")
-		done < <(cd "$ROOT_DIR/.standards" && fd --type f --extension md --hidden . . 2>/dev/null | sort)
-	fi
-	if [ "${#md_files[@]}" -eq 0 ]; then
-		while IFS= read -r f; do
-			md_files+=("${f#./}")
-		done < <(cd "$ROOT_DIR" && fd --type f --extension md --hidden --exclude .git --exclude node_modules --exclude .agent-receipts . . 2>/dev/null | sort)
-	fi
-	if [ "${#md_files[@]}" -eq 0 ]; then
-		echo "! markdownlint-cli2: no tracked .md files found; skipping lint"
-	else
-		lint_args=()
-		if [ "${STANDARDS_DOCS_FIX:-0}" = "1" ]; then
-			lint_args+=(--fix)
-			echo "  STANDARDS_DOCS_FIX=1: auto-fixing tracked .md files"
-		fi
-		lint_output="$(cd "$ROOT_DIR" && markdownlint-cli2 "${lint_args[@]}" "${md_files[@]}" 2>&1)" && lint_status=0 || lint_status=$?
-		if [ "$lint_status" -ne 0 ]; then
-			echo "ERROR: markdownlint-cli2 issues detected (fail-closed;"
-			echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
-			trim_text "$lint_output"
-			exit 1
-		else
-			echo "markdownlint-cli2: OK"
-		fi
-	fi
+md_files=()
+if git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+	while IFS= read -r f; do
+		md_files+=("$f")
+	done < <(git -C "$ROOT_DIR" ls-files '*.md' ':(exclude).agent-receipts/**')
+fi
+# Include payload Markdown under .standards/ (submodule contents are
+# not listed by the consumer repo's `git ls-files`).
+if [ -d "$ROOT_DIR/.standards" ]; then
+	while IFS= read -r f; do
+		md_files+=(".standards/${f#./}")
+	done < <(cd "$ROOT_DIR/.standards" && fd --type f --extension md --hidden . . 2>/dev/null | sort)
+fi
+if [ "${#md_files[@]}" -eq 0 ]; then
+	while IFS= read -r f; do
+		md_files+=("${f#./}")
+	done < <(cd "$ROOT_DIR" && fd --type f --extension md --hidden --exclude .git --exclude node_modules --exclude .agent-receipts . . 2>/dev/null | sort)
+fi
+
+if [ "${#md_files[@]}" -eq 0 ]; then
+	echo "! docs: no tracked .md files found; skipping format/lint"
 else
-	echo "FATAL: markdownlint-cli2 not installed; cannot run docs lint (run via mise)"
-	exit 1
+	echo "-> oxfmt on tracked .md files"
+	if [ "${STANDARDS_DOCS_FIX:-0}" = "1" ]; then
+		echo "  STANDARDS_DOCS_FIX=1: formatting tracked .md files"
+		oxfmt_output="$(cd "$ROOT_DIR" && oxfmt --write "${md_files[@]}" 2>&1)" && oxfmt_status=0 || oxfmt_status=$?
+		if [ "$oxfmt_status" -ne 0 ]; then
+			echo "ERROR: oxfmt failed on tracked .md files"
+			trim_text "$oxfmt_output"
+			exit 1
+		fi
+	fi
+	oxfmt_output="$(cd "$ROOT_DIR" && oxfmt --check "${md_files[@]}" 2>&1)" && oxfmt_status=0 || oxfmt_status=$?
+	if [ "$oxfmt_status" -ne 0 ]; then
+		echo "ERROR: oxfmt formatting issues detected (fail-closed;"
+		echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
+		trim_text "$oxfmt_output"
+		exit 1
+	else
+		echo "oxfmt: OK"
+	fi
+
+	if ! command -v markdownlint-cli2 &>/dev/null; then
+		echo "FATAL: markdownlint-cli2 not installed; cannot run docs lint (run via mise)"
+		exit 1
+	fi
+	echo "-> markdownlint-cli2 on tracked .md files"
+	lint_args=()
+	if [ "${STANDARDS_DOCS_FIX:-0}" = "1" ]; then
+		lint_args+=(--fix)
+		echo "  STANDARDS_DOCS_FIX=1: auto-fixing tracked .md files"
+	fi
+	lint_output="$(cd "$ROOT_DIR" && markdownlint-cli2 "${lint_args[@]}" "${md_files[@]}" 2>&1)" && lint_status=0 || lint_status=$?
+	if [ "$lint_status" -ne 0 ]; then
+		echo "ERROR: markdownlint-cli2 issues detected (fail-closed;"
+		echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
+		trim_text "$lint_output"
+		exit 1
+	else
+		echo "markdownlint-cli2: OK"
+	fi
 fi
 
 # lychee offline link check

@@ -6,6 +6,7 @@ disable_model_invocation: true
 version: "0.1.0"
 tags: [performance, bisect, reproducibility]
 ---
+
 # perf-bisect Skill
 
 ## Purpose
@@ -24,7 +25,7 @@ seeds for reproducibility.
 ## Commands
 
 - `perf-bisect` skill - given a range of commits, bisect for performance
-    regression, measure timing, print `TEST_SEED=<seed>` for reproducibility
+  regression, measure timing, print `TEST_SEED=<seed>` for reproducibility
 - `mise run test` - run the deterministic test suite with printed seed
 - `mise run agent_guard` - record bisection tool usage in receipt
 
@@ -45,6 +46,6 @@ seeds for reproducibility.
 - Test suite must be deterministic (shuffled with printed seed, no retries)
 - `TEST_SEED` must be captured from `mise run test` and included in bisect reports
 - Performance tests must not rely on ambient wall-clock time; use injected clock
-    port
+  port
 
 ---
