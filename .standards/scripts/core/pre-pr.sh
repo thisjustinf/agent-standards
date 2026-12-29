@@ -7,6 +7,15 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
+if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD_ROOT/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/output.sh"
+
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
 if [ -z "${STANDARDS_DIR:-}" ]; then
 	if [ -d "$ROOT_DIR/.standards/arch" ]; then
@@ -15,6 +24,8 @@ if [ -z "${STANDARDS_DIR:-}" ]; then
 		STANDARDS_DIR="$ROOT_DIR/standards"
 	fi
 fi
+
+require_tool rg "pre-pr evaluates changed paths with ripgrep"
 
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 BASE="$(git merge-base origin/main HEAD)"
@@ -60,14 +71,14 @@ fi
 
 # No merge commits since merge-base
 
-if git log --oneline "$BASE"..HEAD | grep -q "^Merge"; then
+if git log --oneline "$BASE"..HEAD | rg -q "^Merge"; then
 	echo "FATAL: Branch contains merge commits since merge-base"
 	exit 1
 fi
 
 # Not behind origin/main (stale base)
 
-if git log --oneline origin/main..HEAD 2>/dev/null | wc -l | grep -q "[1-9]"; then
+if git log --oneline origin/main..HEAD 2>/dev/null | wc -l | rg -q "[1-9]"; then
 	echo "INFO: Branch is behind origin/main; rebase recommended before opening PR"
 
 # Don't fail, just inform
@@ -86,7 +97,7 @@ CHANGED_FILES=$(git diff --name-only "$BASE" HEAD)
 
 # Example: if policy/tool-pin/fixture changed, require ADR
 
-if echo "$CHANGED_FILES" | grep -qiE "\.standards/(arch|configs|task-pins)|standards/slice-allowlist"; then
+if printf '%s\n' "$CHANGED_FILES" | rg -qi "\.standards/(arch|configs|task-pins)|standards/slice-allowlist"; then
 	echo "  Changed standards rules/fixtures - ADR requirement enforced via pr:contract later"
 fi
 
@@ -116,7 +127,7 @@ echo "-> Conditional verify-int check"
 
 # Required when changed paths intersect integration/container paths
 
-CHANGED_INTEGRATION=$(echo "$CHANGED_FILES" | grep -ciE "docker-compose|standards.toml|fixtures/stack|up.sh|down.sh|diag.sh" || true)
+CHANGED_INTEGRATION=$(printf '%s\n' "$CHANGED_FILES" | rg -ci "docker-compose|standards.toml|fixtures/stack|up.sh|down.sh|diag.sh" || true)
 if [ "$CHANGED_INTEGRATION" -gt 0 ]; then
 	echo "  Changed paths require verify-int..."
 	if ! command -v docker &>/dev/null; then
@@ -164,7 +175,7 @@ if [ "${CHANGED_INTEGRATION:-0}" -gt 0 ]; then
 else
 	VERIFY_INT_RESULT="not required (no integration paths touched)"
 fi
-CHANGED_COUNT=$(printf '%s\n' "$CHANGED_FILES" | grep -c . || true)
+CHANGED_COUNT=$(printf '%s\n' "$CHANGED_FILES" | rg -c . || true)
 EVIDENCE=$(
 	cat <<EOF
 | Check | Result |

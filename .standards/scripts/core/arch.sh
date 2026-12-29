@@ -16,8 +16,18 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd) )"
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
+if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD_ROOT/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/output.sh"
 
 echo "=== arch: policy checks ==="
+require_tool fd "arch uses fd to detect language sources"
+require_tool rg "arch uses ripgrep to read policy"
 
 # Core policy validation
 
@@ -28,8 +38,8 @@ fi
 
 # Read key policy settings
 
-FORBIDDEN_SEGMENTS=$(grep -i 'forbidden.*segments' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " '\"\|," || echo "")
-FAN_IN_LIMIT=$(grep -i 'fan.in' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " '\"\|," || echo "8")
+FORBIDDEN_SEGMENTS=$(rg -i '^forbidden_segments\s*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " []\"'" || echo "")
+FAN_IN_LIMIT=$(rg -i '^fan_in_limit\s*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " \"'" || echo "8")
 
 echo "Forbidden segments: $FORBIDDEN_SEGMENTS"
 echo "Fan-in limit: $FAN_IN_LIMIT"
@@ -40,15 +50,18 @@ echo "Fan-in limit: $FAN_IN_LIMIT"
 
 if [ -f "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" ]; then
 	echo "-> Running dependency-cruiser TS checks..."
-	if [ -f "$ROOT_DIR/tsconfig.json" ] || find "$ROOT_DIR" -maxdepth 4 -name '*.ts' -not -path '*/node_modules/*' -not -path '*/.standards/*' -not -path '*/.git/*' 2>/dev/null | grep -q .; then
+	TS_SOURCES=$(fd --type f --extension ts --extension tsx --exclude node_modules --exclude .git --exclude .standards . "$ROOT_DIR" 2>/dev/null | head -n 1 || true)
+	if [ -f "$ROOT_DIR/tsconfig.json" ] || [ -n "$TS_SOURCES" ]; then
 		if ! command -v depcruise &>/dev/null; then
 			echo "FATAL: depcruise not installed but TypeScript sources present (pinned via mise [tools])"
 			exit 1
 		fi
-		if depcruise --config "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" "$ROOT_DIR" 2>&1; then
+		DEPCRUISE_RESULT=$(depcruise --config "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" "$ROOT_DIR" 2>&1) && depcruise_status=0 || depcruise_status=$?
+		if [ "$depcruise_status" -eq 0 ]; then
 			echo "dependency-cruiser: OK"
 		else
 			echo "dependency-cruiser: violations detected"
+			trim_text "$DEPCRUISE_RESULT"
 			exit 1
 		fi
 	else
@@ -67,10 +80,12 @@ if [ -f "$STANDARDS_DIR/configs/python/import-linter.toml" ]; then
 			echo "FATAL: lint-imports not installed but pyproject.toml present (pinned via mise [tools])"
 			exit 1
 		fi
-		if lint-imports 2>&1; then
+		IMPORT_LINTER_RESULT=$(cd "$ROOT_DIR" && lint-imports 2>&1) && import_linter_status=0 || import_linter_status=$?
+		if [ "$import_linter_status" -eq 0 ]; then
 			echo "import-linter: OK"
 		else
 			echo "import-linter: violations detected"
+			trim_text "$IMPORT_LINTER_RESULT"
 			exit 1
 		fi
 	else
@@ -106,10 +121,12 @@ if [ -f "$STANDARDS_DIR/configs/rust/deny.toml" ]; then
 			echo "FATAL: cargo-deny not installed but Cargo.toml present (pinned via mise [tools])"
 			exit 1
 		fi
-		if cargo deny check --config "$STANDARDS_DIR/configs/rust/deny.toml" 2>&1; then
+		CARGO_DENY_RESULT=$(cd "$ROOT_DIR" && cargo deny check --config "$STANDARDS_DIR/configs/rust/deny.toml" 2>&1) && cargo_deny_status=0 || cargo_deny_status=$?
+		if [ "$cargo_deny_status" -eq 0 ]; then
 			echo "cargo-deny: OK"
 		else
 			echo "cargo-deny: violations detected"
+			trim_text "$CARGO_DENY_RESULT"
 			exit 1
 		fi
 	else
