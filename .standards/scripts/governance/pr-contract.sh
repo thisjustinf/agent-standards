@@ -4,6 +4,15 @@
 
 set -euo pipefail
 
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
+if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD_ROOT/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/output.sh"
+
 USAGE="Usage: $0 --title \"<title>\" --body-file <file>"
 
 TITLE=""
@@ -44,6 +53,8 @@ fi
 
 BODY=$(cat "$BODY_FILE")
 
+require_tool rg "pr-contract validates title and body with ripgrep"
+
 echo "=== pr:contract validation ==="
 
 # Conventional Commits title validation
@@ -52,7 +63,7 @@ BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")"
 
 TITLE_TRIMMED=$(echo "$TITLE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
-if ! echo "$TITLE_TRIMMED" | grep -qP '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_./-]*\))?!?: .+$'; then
+if ! printf '%s\n' "$TITLE_TRIMMED" | rg -qP '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_./-]*\))?!?: .+$'; then
 	echo "FAIL: PR title does not match Conventional Commits pattern."
 	echo "Expected: <type>(<scope>): <summary>"
 	echo "Got:      $TITLE_TRIMMED"
@@ -67,14 +78,14 @@ if [ -n "$BRANCH_TYPE_PREFIX" ] && [ "$BRANCH_TYPE_PREFIX" != "adr" ]; then
 	docs) expected_type="docs" ;;
 	*) expected_type="$BRANCH_TYPE_PREFIX" ;;
 	esac
-	if ! echo "$TITLE_TRIMMED" | grep -qP "^${expected_type}"; then
+	if ! printf '%s\n' "$TITLE_TRIMMED" | rg -qP "^${expected_type}"; then
 		echo "FAIL: PR title type '$BRANCH_TYPE_PREFIX' does not match branch type."
 		exit 1
 	fi
 fi
 
-if echo "$BRANCH" | grep -q "^adr/"; then
-	if ! echo "$TITLE_TRIMMED" | grep -qP '^docs\(adr\): .+$'; then
+if printf '%s\n' "$BRANCH" | rg -q "^adr/"; then
+	if ! printf '%s\n' "$TITLE_TRIMMED" | rg -qP '^docs\(adr\): .+$'; then
 		echo "FAIL: adr/* branch must use 'docs(adr): <summary>' title format."
 		exit 1
 	fi
@@ -86,7 +97,7 @@ echo "  Title (Conventional Commits): OK"
 # see the pr-author skill)
 
 for heading in '# Pull Request' '## Summary' '## Scope & links' '## Risk & rollback' '## Verification' '## Review focus'; do
-	if ! echo "$BODY" | grep -qxF "$heading"; then
+	if ! printf '%s\n' "$BODY" | rg -qxF "$heading"; then
 		echo "FAIL: Missing template heading '$heading'."
 		echo "Start from .github/pull_request_template.md (see the pr-author skill)."
 		exit 1
@@ -96,75 +107,44 @@ echo "  Template headings: OK"
 
 # Required body sections
 
-HAS_REF=false
-HAS_ADR=false
-HAS_NO_ADR=false
-HAS_FLAGS=false
-HAS_ROLLBACK=false
-HAS_MIGRATION=false
-HAS_LARGE_PR=false
-HAS_REVIEW_FOCUS=false
-HAS_PREPR_BLOCK=false
-HAS_COND_CHECKS=false
-
-if echo "$BODY" | grep -qP '^Ref:\s*.+$'; then
-	HAS_REF=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '^Ref:\s*.+$'; then
 	echo "FAIL: Missing 'Ref:' section in PR body (required)."
 	exit 1
 fi
 
-if echo "$BODY" | grep -qP '^ADR:\s*.+$'; then
-	HAS_ADR=true
-elif echo "$BODY" | grep -qP '^No-ADR:\s+.+$'; then
-	HAS_NO_ADR=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '^ADR:\s*.+$' &&
+	! printf '%s\n' "$BODY" | rg -qP '^No-ADR:\s+.+$'; then
 	echo "FAIL: Missing 'ADR:' or 'No-ADR:' section in PR body (required)."
 	exit 1
 fi
 
-if echo "$BODY" | grep -qP '^Flags:\s*.+$'; then
-	HAS_FLAGS=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '^Flags:\s*.+$'; then
 	echo "FAIL: Missing 'Flags:' section in PR body (required)."
 	exit 1
 fi
 
-if echo "$BODY" | grep -qP '^Rollback:\s*.+$'; then
-	HAS_ROLLBACK=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '^Rollback:\s*.+$'; then
 	echo "FAIL: Missing 'Rollback:' section in PR body (required)."
 	exit 1
 fi
 
-if echo "$BODY" | grep -qP '^Migration/data:\s*.+$'; then
-	HAS_MIGRATION=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '^Migration/data:\s*.+$'; then
 	echo "FAIL: Missing 'Migration/data:' section in PR body (required)."
 	exit 1
 fi
 
-if echo "$BODY" | grep -qP '^Large PR:\s*.+$'; then
-	HAS_LARGE_PR=true
-fi
-
-if echo "$BODY" | grep -qP '^Review focus:.+$'; then
-	HAS_REVIEW_FOCUS=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '^Review focus:.+$'; then
 	echo "FAIL: Missing 'Review focus:' section in PR body (required)."
 	exit 1
 fi
 
-if echo "$BODY" | grep -qP '<!-- pr-contract:evidence:start -->' && echo "$BODY" | grep -qP '<!-- pr-contract:evidence:end -->'; then
-	HAS_PREPR_BLOCK=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '<!-- pr-contract:evidence:start -->' ||
+	! printf '%s\n' "$BODY" | rg -qP '<!-- pr-contract:evidence:end -->'; then
 	echo "FAIL: Missing pre-pr evidence block markers in PR body."
 	exit 1
 fi
 
-if echo "$BODY" | grep -qP '^Conditional checks:.+$'; then
-	HAS_COND_CHECKS=true
-else
+if ! printf '%s\n' "$BODY" | rg -qP '^Conditional checks:.+$'; then
 	echo "FAIL: Missing 'Conditional checks:' section in PR body (required)."
 	exit 1
 fi

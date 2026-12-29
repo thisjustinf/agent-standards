@@ -6,15 +6,26 @@
 
 set -euo pipefail
 
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
+if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD_ROOT/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/output.sh"
+
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
 STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
+
+require_tool rg "repo-audit inspects history and metadata with ripgrep"
 
 echo "=== repo:audit ==="
 
 # Linear main history check
 
 echo "-> Checking linear main history (no merge commits on main)..."
-if git -C "$ROOT_DIR" log --oneline --merges origin/main 2>/dev/null | grep -q "."; then
+if git -C "$ROOT_DIR" log --oneline --merges origin/main 2>/dev/null | rg -q "."; then
 	echo "  FAIL: Merge commits found on origin/main"
 	exit 1
 else
@@ -44,7 +55,7 @@ CODEOWNERS_FILE="$ROOT_DIR/.github/CODEOWNERS"
 if [ -f "$CODEOWNERS_FILE" ]; then
 	echo "  CODEOWNERS present at .github/CODEOWNERS"
 	for path in "/standards/" "/mise.toml/" "/docs/adr/"; do
-		if grep -q "$path" "$CODEOWNERS_FILE"; then
+		if rg -q --fixed-strings "$path" "$CODEOWNERS_FILE"; then
 			echo "  OK: CODEOWNERS covers $path"
 		else
 			echo "  WARN: CODEOWNERS does not cover $path"
@@ -59,7 +70,7 @@ fi
 ALLOWED_SIGNERS="$ROOT_DIR/.github/allowed_signers"
 if [ -f "$ALLOWED_SIGNERS" ]; then
 	echo "-> Checking .github/allowed_signers..."
-	if grep -q "." "$ALLOWED_SIGNERS"; then
+	if rg -q "." "$ALLOWED_SIGNERS"; then
 		echo "  OK: allowed_signers file present with entries"
 	else
 		echo "  WARN: allowed_signers file is empty"

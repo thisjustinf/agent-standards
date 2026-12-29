@@ -62,8 +62,9 @@ agent-standards/
 │   ├── arch/policy.toml # Architecture policy
 │   ├── configs/         # TS, Python, Go, Rust, Kotlin, Elixir adapter configs
 │   │                    # deny.toml (Rust), konsist (Kotlin), boundary (Elixir)
-│   ├── scripts/         # 18 scripts in organized groups (bootstrap/core/docs/
-│   │                    # governance/infra/skills) — source of truth for scripts/
+│   ├── scripts/         # 19 scripts in organized groups (bootstrap/core/docs/
+│   │                    # governance/infra/lib/skills) — source of truth for
+│   │                    # scripts/
 │   ├── standards.toml   # Payload descriptor (languages, layers, docker config)
 │   └── task-pins.toml   # Pinned task list (mirrors root mise.toml tasks)
 ├── scripts/             # Root mirror of .standards/scripts/ groupings (symlinks;

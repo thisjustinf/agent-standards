@@ -4,6 +4,15 @@
 
 set -euo pipefail
 
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
+if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD_ROOT/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/output.sh"
+
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
 STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
 
@@ -23,8 +32,11 @@ fi
 cd "$ROOT_DIR"
 
 echo "Stopping and removing services..."
-$COMPOSE_CMD down --volumes 2>&1 || {
+down_out="$(mktemp)"
+if ! $COMPOSE_CMD down --volumes >"$down_out" 2>&1; then
 	echo "! docker compose down had issues, but exiting 0 (idempotent)"
-}
+	show_trimmed_file "$down_out"
+fi
+rm -f "$down_out"
 
 echo "=== down: services stopped and removed ==="
