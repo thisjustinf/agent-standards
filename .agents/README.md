@@ -8,7 +8,7 @@ This directory contains symlinks to the skills defined in this repository's stan
 - [diff-audit](skills/diff-audit/) - Audit changes for quality and consistency
 - [incident-postmortem](skills/incident-postmortem/) - Create postmortems for incidents
 - [perf-bisect](skills/perf-bisect/) - Performance regression bisecting
-- [pr-author](skills/pr-author/) - Author PRs following repository conventions  
+- [pr-author](skills/pr-author/) - Author PRs following repository conventions
 - [runtime-triage](skills/runtime-triage/) - Runtime issue triage and response
 - [spec-to-slices](skills/spec-to-slices/) - Convert specifications to development slices
 
