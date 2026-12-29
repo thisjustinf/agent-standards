@@ -9,6 +9,13 @@ set -euo pipefail
 
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
 PAYLOAD="$ROOT_DIR/.standards"
+if [ ! -f "$PAYLOAD/scripts/lib/output.sh" ]; then
+	echo "FATAL: $PAYLOAD/scripts/lib/output.sh missing; cannot continue"
+	exit 1
+fi
+# shellcheck source=/dev/null
+. "$PAYLOAD/scripts/lib/output.sh"
+require_tool rg "consumer-smoke uses ripgrep to generate consumer mise.toml"
 
 echo "=== consumer-smoke: fresh-repo consumption ==="
 
@@ -25,7 +32,7 @@ echo "-> generating consumer mise.toml from foundation tasks + tools"
 	echo "[tasks]"
 	# Rewrite foundation task entrypoints: scripts/<group>/<file>.sh ->
 	# .standards/scripts/<group>/<file>.sh
-	sed -n '/^\[tasks\]/,/^\[/p' "$ROOT_DIR/mise.toml" | grep -E '^[a-z_]' |
+	sed -n '/^\[tasks\]/,/^\[/p' "$ROOT_DIR/mise.toml" | rg '^[a-z_]' |
 		sed 's|bash scripts/|bash .standards/scripts/|'
 	echo ""
 	sed -n '/^\[tools\]/,$p' "$ROOT_DIR/mise.toml"
@@ -55,8 +62,10 @@ echo "-> bootstrap in consumer"
 (cd "$consumer" && bash .standards/scripts/bootstrap/bootstrap.sh)
 
 echo "-> verify in consumer"
-if ! (cd "$consumer" && mise run verify); then
+verify_out="$tmpdir/verify.out"
+if ! (cd "$consumer" && mise run verify) >"$verify_out" 2>&1; then
 	echo "consumer-smoke: FAIL (verify failed in consumer repo)"
+	show_trimmed_file "$verify_out"
 	exit 1
 fi
 
