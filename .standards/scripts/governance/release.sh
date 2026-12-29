@@ -38,6 +38,10 @@
 
 set -euo pipefail
 
+SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_REAL")" && pwd)"
+ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/../../.." && pwd) )"
+
 echo "=== standard-version: Changelog & Version Bump ==="
 echo ""
 
@@ -45,6 +49,9 @@ echo ""
 
 echo "Running standard-version..."
 npx standard-version
+
+echo "Normalizing CHANGELOG.md for markdownlint..."
+node "$SCRIPT_DIR/changelog-normalize.mjs" "$ROOT_DIR/CHANGELOG.md"
 
 echo ""
 echo "=== Release Summary ==="
