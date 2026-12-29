@@ -6,6 +6,7 @@ disable_model_invocation: true
 version: "0.1.0"
 tags: [diagnostics, debugging, otel]
 ---
+
 # runtime-triage Skill
 
 ## Purpose
@@ -19,15 +20,15 @@ and correlation with trace metadata.
 - Access to running service instances or crash artifacts (core dumps, logs)
 - OTel SDK/agent configured for the runtime
 - Native diagnostic tools for the language/runtime (jcmd, pprof, faulthandler,
-    etc.)
+  etc.)
 - Access to `mise run diag` for bundle collection
 
 ## Commands
 
 - `mise run diag` - collect redacted diagnostics bundle (thread dumps, goroutine
-    stacks, BEAM crash info, OTel correlation)
+  stacks, BEAM crash info, OTel correlation)
 - `runtime-triage` skill - analyze diagnostics bundle and produce diagnosis report
-    with root-cause hypotheses and OTel trace correlations
+  with root-cause hypotheses and OTel trace correlations
 - `mise run agent_guard` - record diagnostic tool usage in receipt
 
 ## Output
@@ -40,18 +41,18 @@ and correlation with trace metadata.
 
 - Including unredacted credentials or PII in the diagnostics bundle
 - Missing required correlation data (trace IDs, span IDs) due to misconfigured
-    OTel
+  OTel
 - Attempting to use `/usr/bin/pstack` (not available/portable); this skill uses
-    native collectors only
+  native collectors only
 
 ## Notes
 
 - Thread/Goroutine/BEAM crash dumps are collected via runtime-native mechanisms
-    only
+  only
 - OTel correlation covers in-flight requests at the time of the diagnostic capture
 - Bundles are read-only; upload/copy as needed for investigation without modifying
-    original artifacts
+  original artifacts
 - No `/usr/bin/pstack` dependency; use native collectors (jcmd, pprof,
-    faulthandler, etc.)
+  faulthandler, etc.)
 
 ---

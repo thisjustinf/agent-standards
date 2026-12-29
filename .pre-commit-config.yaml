@@ -1,0 +1,25 @@
+repos:
+  - repo: local
+    hooks:
+      - id: shfmt
+        name: shfmt
+        entry: mise exec -- shfmt -w
+        language: system
+        types: [shell]
+      - id: shellcheck
+        name: shellcheck
+        entry: mise exec -- shellcheck -x
+        language: system
+        types: [shell]
+      - id: oxfmt
+        name: oxfmt
+        entry: mise exec -- oxfmt --write
+        language: system
+        types: [markdown]
+        exclude: ^\.agent-receipts/
+      - id: markdownlint-cli2
+        name: markdownlint-cli2
+        entry: mise exec -- markdownlint-cli2 --fix
+        language: system
+        types: [markdown]
+        exclude: ^\.agent-receipts/

@@ -13,13 +13,13 @@ only via ADR exceptions.
 - `guard` must fail on suppression directives without ADR exception
 - Exception entries require both an ADR link and (where applicable) an expiry date
 - Fan-in threshold tightening requires a new ADR; never weakening existing rules
-    to pass `verify`
+  to pass `verify`
 
 ## Consequences
 
 - **Good**: Fail-closed guarantees, deviations are visible and documented
 - **Bad**: Requires discipline to add ADRs for legitimate exceptions; no "quiet"
-    relaxations
+  relaxations
 
 **Related**: `scripts/core/verify.sh`, `scripts/core/guard.sh`, `pr_contract`,
 `standards_selftest`
