@@ -2,7 +2,7 @@
 
 [project]
 name = "agent-standards"
-version = "0.1.6"
+version = "0.1.7"
 
 # Docker configuration
 docker = {
