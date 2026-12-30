@@ -1,0 +1,8 @@
+# CODEOWNERS — Solo maintainer routing
+# All PRs are auto-assigned to the repository owner.
+# When maintainers are added, list them per-path below.
+
+* @thisjustinf
+.github/ @thisjustinf
+.github/workflows/ @thisjustinf
+.mise/ @thisjustinf

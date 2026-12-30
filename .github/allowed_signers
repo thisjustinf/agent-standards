@@ -3,4 +3,4 @@
 # Signing key: ~/.ssh/thisjustinf_signing.pub (SHA256:1nNQtMBqzt1abm4LU1VEOI2Uj9DWoL5yaABDvVUehio)
 # This file is advisory for the solo maintainer; branch protection requires
 # status checks (verify, test, pr:contract, repo:audit), not approval counts.
-thisjustinf@users.noreply.github.com ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBP9Y23ILDuoUCPplgunVJz6cY2pCuupLL/mEUyh1v9W6QRtqrVweDd9u0QClnOSPfEfiAjjmWb6kxU909oRhJbdSkA2lUVU6sGLXFfWp4MGU+b5GwtoJj7OHgJPqJSsRdA== 
+thisjustinf ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBP9Y23ILDuoUCPplgunVJz6cY2pCuupLL/mEUyh1v9W6QRtqrVweDd9u0QClnOSPfEfiAjjmWb6kxU909oRhJbdSkA2lUVU6sGLXFfWp4MGU+b5GwtoJj7OHgJPqJSsRdA== 
