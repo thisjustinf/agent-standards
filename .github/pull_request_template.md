@@ -12,11 +12,11 @@ ADR:
 
 ## Risk & rollback
 
-Flags:
+Flags: <!-- required -->
 
-Rollback:
+Rollback: <!-- required -->
 
-Migration/data:
+Migration/data: <!-- required -->
 
 ## Verification
 
