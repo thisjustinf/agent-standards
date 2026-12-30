@@ -36,7 +36,7 @@ jobs:
       - name: Run pre-pr
         run: mise run pre-pr
 
-  pr_contract:
+  pr-contract:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
@@ -48,10 +48,10 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@v2
 
-      - name: Run pr:contract
-        run: mise run pr:contract --title "${{ github.event.pull_request.title }}" --body-file .github/pull_request_template.md
+      - name: Run pr-contract
+        run: mise run pr-contract --title "${{ github.event.pull_request.title }}" --body-file .github/pull_request_template.md
 
-  repo_audit:
+  repo-audit:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
@@ -63,5 +63,5 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@v2
 
-      - name: Run repo:audit
-        run: mise run repo:audit
+      - name: Run repo-audit
+        run: mise run repo-audit
