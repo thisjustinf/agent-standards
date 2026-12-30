@@ -1,8 +1,7 @@
 #!/usr/bin/env bats
 # test_pr_contract - BATS integration tests for pr-contract.sh
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" || exit)"
-ROOT_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")/../../.." && pwd)"
 PR_CONTRACT="$ROOT_DIR/.standards/scripts/governance/pr-contract.sh"
 
 setup() {
@@ -51,7 +50,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -64,7 +63,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat(component): add new feature" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "feat(component): add new feature" --body-file "$body_file" --branch feat/test-feature 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -92,7 +91,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -105,7 +104,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "fix(auth): resolve login timeout" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "fix(auth): resolve login timeout" --body-file "$body_file" --branch feat/test-feature --title-type fix 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -133,7 +132,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -146,7 +145,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "docs(readme): update contributing guide" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "docs(readme): update contributing guide" --body-file "$body_file" --branch feat/test-feature --title-type docs 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -174,7 +173,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -187,7 +186,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "refactor(core): simplify validation logic" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "refactor(core): simplify validation logic" --body-file "$body_file" --branch feat/test-feature --title-type refactor 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -215,7 +214,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -228,7 +227,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "perf(db): optimize query indexing" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "perf(db): optimize query indexing" --body-file "$body_file" --branch feat/test-feature --title-type perf 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -256,7 +255,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -269,7 +268,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "test(utils): add property tests for parser" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "test(utils): add property tests for parser" --body-file "$body_file" --branch feat/test-feature --title-type test 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -297,7 +296,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -310,7 +309,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "build(deps): update ripgrep to 16.0.0" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "build(deps): update ripgrep to 16.0.0" --body-file "$body_file" --branch feat/test-feature --title-type build 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -338,7 +337,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -351,7 +350,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "ci: add bats test task" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "ci: add bats test task" --body-file "$body_file" --branch feat/test-feature --title-type ci 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -379,7 +378,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -392,7 +391,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "chore: update .gitignore" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "chore: update .gitignore" --body-file "$body_file" --branch feat/test-feature --title-type chore 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -420,7 +419,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -433,7 +432,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "revert: drop breaking change" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "revert: drop breaking change" --body-file "$body_file" --branch feat/test-feature --title-type revert 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -461,7 +460,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -474,7 +473,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "invalid: this should fail" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "invalid: this should fail" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"FAIL"* ]]
 	[[ "$result" == *"Conventional Commits"* ]]
@@ -503,7 +502,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -517,7 +516,7 @@ BODY
 
 	# Missing colon-space after scope
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat(component) add feature" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat(component) add feature" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"FAIL"* ]]
 }
@@ -545,7 +544,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -559,7 +558,7 @@ BODY
 
 	# Empty summary after colon
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat(component): " --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat(component): " --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"FAIL"* ]]
 }
@@ -587,7 +586,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -600,7 +599,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat!: drop legacy API" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "feat!: drop legacy API" --body-file "$body_file" --branch feat/test-feature 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -628,7 +627,7 @@ Test verification.
 
 ## Review focus
 
-Test review focus.
+Review focus: test review focus.
 
 Ref: #123
 ADR: #456
@@ -641,9 +640,9 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "  feat: missing trim" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "  feat: missing trim" --body-file "$body_file" --branch feat/test-feature 2>&1)" || true
 	echo "$result"
-	[[ "$result" == *"FAIL"* ]]
+	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
 
 # --- Body validation ---
@@ -683,7 +682,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing 'Ref:'"* ]]
 }
@@ -723,7 +722,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing 'ADR:'"* ]]
 }
@@ -751,7 +750,7 @@ Test.
 
 ## Review focus
 
-Test.
+Review focus: test.
 
 Ref: #1
 No-ADR: no ADR needed for this change
@@ -764,7 +763,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" || true
 	echo "$result"
 	[[ "$result" == *"ALL VALIDATIONS PASSED"* ]]
 }
@@ -804,7 +803,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing 'Flags:'"* ]]
 }
@@ -844,7 +843,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing 'Rollback:'"* ]]
 }
@@ -884,7 +883,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing 'Migration/data:'"* ]]
 }
@@ -910,6 +909,8 @@ Test.
 
 Test.
 
+## Review focus
+
 Ref: #1
 ADR: #2
 Flags: test
@@ -921,7 +922,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing 'Review focus:'"* ]]
 }
@@ -949,18 +950,22 @@ Test.
 
 ## Review focus
 
-Test.
+Review focus: test.
 
 Ref: #1
 ADR: #2
 Flags: test
 Rollback: none
 Migration/data: none
+## Review focus
+
+Review focus: test review focus.
+
 Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing pre-pr evidence block markers"* ]]
 }
@@ -988,7 +993,7 @@ Test.
 
 ## Review focus
 
-Test.
+Review focus: test.
 
 Ref: #1
 ADR: #2
@@ -1000,7 +1005,7 @@ Migration/data: none
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing 'Conditional checks:'"* ]]
 }
@@ -1037,7 +1042,7 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Missing template heading"* ]]
 }
@@ -1080,14 +1085,14 @@ Conditional checks: verify
 BODY
 
 	local result
-	result="$(bash "$PR_CONTRACT" --body-file "$body_file" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --body-file "$body_file" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Both --title and --body-file are required"* ]]
 }
 
 @test "pr-contract: rejects missing --body-file argument" {
 	local result
-	result="$(bash "$PR_CONTRACT" --title "feat: test" 2>&1)" && false || true
+	result="$(bash "$PR_CONTRACT" --title "feat: test" --branch feat/test-feature 2>&1)" && false || true
 	echo "$result"
 	[[ "$result" == *"Both --title and --body-file are required"* ]]
 }

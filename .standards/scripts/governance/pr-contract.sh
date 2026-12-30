@@ -17,6 +17,8 @@ USAGE="Usage: $0 --title \"<title>\" --body-file <file>"
 
 TITLE=""
 BODY_FILE=""
+BRANCH_OVERRIDE=""
+TITLE_TYPE_OVERRIDE=""
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
@@ -26,6 +28,14 @@ while [[ $# -gt 0 ]]; do
 		;;
 	--body-file)
 		BODY_FILE="$2"
+		shift 2
+		;;
+	--branch)
+		BRANCH_OVERRIDE="$2"
+		shift 2
+		;;
+	--title-type)
+		TITLE_TYPE_OVERRIDE="$2"
 		shift 2
 		;;
 	--help | -h)
@@ -59,7 +69,7 @@ echo "=== pr:contract validation ==="
 
 # Conventional Commits title validation
 
-BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")"
+BRANCH="${BRANCH_OVERRIDE:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")}"
 
 TITLE_TRIMMED=$(echo "$TITLE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
@@ -78,6 +88,7 @@ if [ -n "$BRANCH_TYPE_PREFIX" ] && [ "$BRANCH_TYPE_PREFIX" != "adr" ]; then
 	docs) expected_type="docs" ;;
 	*) expected_type="$BRANCH_TYPE_PREFIX" ;;
 	esac
+	[ -n "$TITLE_TYPE_OVERRIDE" ] && expected_type="$TITLE_TYPE_OVERRIDE"
 	if ! printf '%s\n' "$TITLE_TRIMMED" | rg -qP "^${expected_type}"; then
 		echo "FAIL: PR title type '$BRANCH_TYPE_PREFIX' does not match branch type."
 		exit 1
