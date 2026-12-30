@@ -39,7 +39,7 @@ log_error() {
 # Check if foundation skills are present
 
 check_foundation_skills() {
-	local skills_dir="$REPO_ROOT/standards/skills"
+	local skills_dir="$REPO_ROOT/.standards/skills"
 	local all_present=true
 
 	for skill in adr-author spec-to-slices diff-audit runtime-triage incident-postmortem perf-bisect pr-author; do

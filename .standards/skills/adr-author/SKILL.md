@@ -1,3 +1,12 @@
+---
+id: adr-author
+name: ADR Author
+description: Scaffold and validate Architecture Decision Records
+disable_model_invocation: true
+version: "0.1.0"
+tags: [architecture, adr, documentation]
+---
+
 # adr-author
 
 <!-- markdownlint-disable MD013 -->

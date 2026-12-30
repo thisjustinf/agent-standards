@@ -304,7 +304,7 @@ Copy the workflow file from agent-standards and adjust the `on:` triggers
 to match your branch naming convention:
 
 ```bash
-cp standards/.github/workflows/verify.yml .github/workflows/verify.yml
+cp .standards/.github/workflows/verify.yml .github/workflows/verify.yml
 ```
 
 ### `.github/workflows/release-please.yml`
@@ -313,7 +313,7 @@ Automates releases via release-please. It watches `main` for conventional
 commits and opens release PRs automatically.
 
 ```bash
-cp standards/.github/workflows/release-please.yml .github/workflows/release-please.yml
+cp .standards/.github/workflows/release-please.yml .github/workflows/release-please.yml
 ```
 
 This job requires a `GITHUB_TOKEN` (injected automatically) and references
@@ -326,7 +326,7 @@ The PR template used by `pr_contract` for validation. Consumers must copy
 this and ensure every field is filled before opening a PR:
 
 ```bash
-cp standards/.github/pull_request_template.md .github/pull_request_template.md
+cp .standards/.github/pull_request_template.md .github/pull_request_template.md
 ```
 
 ### `.github/allowed_signers`
@@ -336,7 +336,7 @@ Solo maintainers may skip this; multi-maintainer repos should populate it
 and enforce it via branch protection.
 
 ```bash
-cp standards/.github/allowed_signers .github/allowed_signers
+cp .standards/.github/allowed_signers .github/allowed_signers
 ```
 
 ### `.github/dependabot.yml`
@@ -346,7 +346,7 @@ script dependencies. Adjust `package-ecosystem` entries to match your
 project's dependency types.
 
 ```bash
-cp standards/.github/dependabot.yml .github/dependabot.yml
+cp .standards/.github/dependabot.yml .github/dependabot.yml
 ```
 
 ## 7. Other required files

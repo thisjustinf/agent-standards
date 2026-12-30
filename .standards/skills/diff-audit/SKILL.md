@@ -1,3 +1,12 @@
+---
+id: diff-audit
+name: Diff Audit
+description: Audit git diffs for architecture violations, PII leaks, and policy compliance
+disable_model_invocation: true
+version: "0.1.0"
+tags: [architecture, audit, compliance]
+---
+
 # diff-audit
 
 Audit git diffs for architecture violations, PII leaks, and policy compliance.

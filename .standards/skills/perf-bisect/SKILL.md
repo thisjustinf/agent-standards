@@ -1,3 +1,12 @@
+---
+id: perf-bisect
+name: Perf Bisect
+description: Bisect commits that introduce performance regression with deterministic timing
+disable_model_invocation: true
+version: "0.1.0"
+tags: [performance, bisect, reproducibility]
+---
+
 # perf-bisect
 
 <!-- markdownlint-disable MD013 -->

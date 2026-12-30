@@ -1,3 +1,12 @@
+---
+id: incident-postmortem
+name: Incident Postmortem
+description: Structure and run a post-mortem incident investigation
+disable_model_invocation: true
+version: "0.1.0"
+tags: [incident, postmortem, root-cause]
+---
+
 # incident-postmortem
 
 <!-- markdownlint-disable MD013 -->

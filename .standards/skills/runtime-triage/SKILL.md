@@ -1,3 +1,12 @@
+---
+id: runtime-triage
+name: Runtime Triage
+description: Diagnose runtime issues using native collectors and OTel correlation
+disable_model_invocation: true
+version: "0.1.0"
+tags: [diagnostics, debugging, otel]
+---
+
 # runtime-triage
 
 <!-- markdownlint-disable MD013 -->

@@ -1,3 +1,12 @@
+---
+id: spec-to-slices
+name: Spec to Slices
+description: Convert a specification into implementation slices with layer boundaries
+disable_model_invocation: true
+version: "0.1.0"
+tags: [architecture, slicing, specification]
+---
+
 # spec-to-slices
 
 <!-- markdownlint-disable MD013 -->
