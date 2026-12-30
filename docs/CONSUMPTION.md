@@ -213,11 +213,11 @@ mise run pre-pr
 This orchestrates:
 
 1. **Git hygiene** — clean working tree, linear history check
-2. **pr_contract** — Conventional Commits title validation
+2. **pr-contract** — Conventional Commits title validation
 3. **verify** — format, lint, type checks, architecture policy, doc drift
 4. **test** — shuffled unit/property tests with seed
 5. **verify-int** — integration tests (conditional, requires Docker)
-6. **agent_guard** — versioned JSON + Markdown receipt of anti-pattern scans
+6. **agent-guard** — versioned JSON + Markdown receipt of anti-pattern scans
 7. **Evidence block** — assembled for PR body
 
 ### Task reference
@@ -290,14 +290,14 @@ Your project should mirror the following files from agent-standards:
 The main CI gate. It runs different jobs depending on the trigger:
 
 - **Push to `main`** → `verify` (fast static checks only)
-- **Pull request** → `pre-pr` + `pr_contract` + `repo_audit` (full gate)
+- **Pull request** → `pre-pr` + `pr-contract` + `repo-audit` (full gate)
 
 Key details:
 
 - Uses manual `git clone --no-checkout` instead of `actions/checkout` to
   support SHA-256 object-format repos.
 - Installs mise via the official `mise.run` installer.
-- `pr_contract` reads the PR title and body from environment variables
+- `pr-contract` reads the PR title and body from environment variables
   (`PR_TITLE`, `PR_BODY`) and validates against the template schema.
 
 Copy the workflow file from agent-standards and adjust the `on:` triggers
@@ -322,7 +322,7 @@ vendored `.standards/` payload.
 
 ### `.github/pull_request_template.md`
 
-The PR template used by `pr_contract` for validation. Consumers must copy
+The PR template used by `pr-contract` for validation. Consumers must copy
 this and ensure every field is filled before opening a PR:
 
 ```bash

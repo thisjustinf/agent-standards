@@ -31,7 +31,7 @@ Review code changes against repository policies before they are committed or mer
 
 ## Integration
 
-- Run before opening PRs: `mise run agent_guard`
+- Run before opening PRs: `mise run agent-guard`
 - CI enforcement via `pre-pr` gate
 - Suppression directives require ADR exception
 

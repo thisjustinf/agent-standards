@@ -26,4 +26,4 @@ and reproducible.
   breaks `pr:contract`
 
 **Related**: `scripts/core/guard.sh`, `.standards/arch/policy.toml`,
-`pr_contract`, `scripts/core/agent-guard.sh`
+`pr-contract`, `scripts/core/agent-guard.sh`

@@ -187,7 +187,7 @@ EVIDENCE=$(
 | test | PASS (seed captured) |
 | verify-int | $VERIFY_INT_RESULT |
 | agent-guard | PASS (no suppressed rules) |
-| standards_selftest | $SELFTEST_RESULT |
+| standards-selftest | $SELFTEST_RESULT |
 EOF
 )
 

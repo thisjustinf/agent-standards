@@ -42,5 +42,5 @@ Generate PRs that follow the repository's contribution conventions and include a
 
 ## Verification
 
-- CI enforces `pr_contract` for title/body validation
-- `pre-pr` gate runs verify, test, and agent_guard
+- CI enforces `pr-contract` for title/body validation
+- `pre-pr` gate runs verify, test, and agent-guard

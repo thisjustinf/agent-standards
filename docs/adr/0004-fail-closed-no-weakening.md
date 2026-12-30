@@ -21,5 +21,5 @@ only via ADR exceptions.
 - **Bad**: Requires discipline to add ADRs for legitimate exceptions; no "quiet"
   relaxations
 
-**Related**: `scripts/core/verify.sh`, `scripts/core/guard.sh`, `pr_contract`,
-`standards_selftest`
+**Related**: `scripts/core/verify.sh`, `scripts/core/guard.sh`, `pr-contract`,
+`standards-selftest`

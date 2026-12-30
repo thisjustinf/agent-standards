@@ -11,7 +11,7 @@ Systems, Backend, Full-Stack AI.
 - **Polyglot Toolchain**: `mise` pins runtimes and exposes 16 uniform tasks (see
   `mise.toml` and `CONVENTIONS.md`): `bootstrap`, `verify`, `verify-int`,
   `arch`, `guard`, `docs`, `diag`, `up`, `down`, `pre-pr`, `test`,
-  `skills`, `agent_guard`, `pr_contract`, `repo_audit`, `standards_selftest`.
+  `skills`, `agent-guard`, `pr-contract`, `repo-audit`, `standards-selftest`.
 - **Deterministic & Fail-Closed**: Every check exits non-zero on failure; no
   silent retries; no weakened rules.
 - **Anti-Pattern Enforcement**: Banned grab-bag modules (`utils`, `helpers`,
@@ -50,7 +50,7 @@ mise run pre-pr          # full PR gate (git hygiene + verify + test + guard + e
 # Or run individual checks
 mise run verify-int      # integration/chaos (requires Docker)
 mise run diag            # redacted diagnostics bundle
-mise run repo_audit      # linear main + signed tag verification
+mise run repo-audit      # linear main + signed tag verification
 ```
 
 ## Repository Structure

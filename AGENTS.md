@@ -18,7 +18,7 @@ Full-Stack AI.
   `.github/pull_request_template.md` via `gh pr create --body-file`
   (never `--fill` alone), every contract field filled,
   `pre-pr` evidence between the evidence markers.
-  `pr_contract` enforces this in CI.
+  `pr-contract` enforces this in CI.
 - adr/* branches must use `docs(adr): <summary>` title format.
 - Do not commit, paste, log, print, or generate PII, credentials, tokens, private
   keys, customer data, or secrets in code, tests, fixtures, docs, commit
@@ -38,7 +38,7 @@ Full-Stack AI.
 - `mise run docs` runs oxfmt, markdownlint, lychee offline, path/task/ADR
   reference checks.
 - `mise run pre-pr` orchestrates the full gate (git hygiene, pr:policy, verify,
-  test, conditional verify-int, agent_guard, evidence block).
+  test, conditional verify-int, agent-guard, evidence block).
 
 ### 3. Recovery
 
@@ -47,7 +47,7 @@ Full-Stack AI.
 - Do not attempt to "fix forward" on the same branch; revert, then create a new
   PR.
 - Required status checks mirror `.github/workflows/verify.yml`: `verify` on push
-  to `main`; `pre-pr` (includes `test`), `pr_contract`, `repo_audit` on PRs. No
+  to `main`; `pre-pr` (includes `test`), `pr-contract`, `repo-audit` on PRs. No
   CODEOWNERS approval requirement (solo maintainer).
 
 ### 4. Standards Consumption
@@ -68,7 +68,7 @@ Full-Stack AI.
   `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`,
   `perf-bisect`, `pr-author`.
 - Each skill has a versioned `SKILL.md`; consumers inherit these.
-- Before requesting review, run `diff-audit` skill and `mise run agent_guard`.
+- Before requesting review, run `diff-audit` skill and `mise run agent-guard`.
 
 ### 6. Diagnostics
 

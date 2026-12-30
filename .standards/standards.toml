@@ -38,4 +38,4 @@ docker = {
 
 # Task availability (matching root mise.toml tasks):
 # bootstrap, verify, verify-int, arch, guard, docs, diag, up, down,
-# pre-pr, standards_selftest, pr_contract, repo_audit, test, agent_guard, skills
+# pre-pr, standards-selftest, pr-contract, repo-audit, test, agent-guard, skills
