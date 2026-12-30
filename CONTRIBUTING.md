@@ -21,7 +21,7 @@ Your repo should then have:
 - `REVIEW.md` — review checklist and task matrix
 - `docs/adr/` — architecture decision records
 
-See [docs/adr/0001-submodule-consumption.md](docs/adr/0001-submodule-consumption.md)
+See [docs/adr/0002-standards-payload-and-pinning.md](docs/adr/0002-standards-payload-and-pinning.md)
 for the full consumption pattern.
 
 ## Contributing Changes
