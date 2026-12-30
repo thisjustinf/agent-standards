@@ -127,4 +127,4 @@ jobs:
           curl --proto '=https' --tlsv1.2 -sSf https://mise.run | sh -s -- -b "${HOME}/.local/bin"
           echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
       - name: Run repo-audit
-        run: mise run repo_audit
+        run: mise run repo-audit
