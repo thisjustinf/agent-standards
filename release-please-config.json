@@ -39,7 +39,6 @@
   },
   "include-v-in-tag": true,
   "include-component-in-tag": false,
-  "bootstrap-sha": "33d53ed",
   "release-as": "1.0.0",
   "extra-files": [
     "CHANGELOG.md"
