@@ -21,17 +21,17 @@ The following checks must pass as required status checks in CI/CD; there is
 **no** CODEOWNERS approval count requirement for a solo maintainer. Branch
 protection requires these status checks, not an approval quota.
 
-| Check                | Task                                        | When Required                           |
-| -------------------- | ------------------------------------------- | --------------------------------------- |
-| `verify`             | `mise run verify`                           | Always (fast static checks)             |
-| `test`               | `mise run test`                             | Via `pre-pr` on PRs (seed printed)      |
-| `pr_contract`        | `mise run pr_contract`                      | On PRs (title + body sections)          |
-| `pr:policy`          | automatic (diff vs merge-base)              | Always (size/ADR/lockfile)              |
-| `verify-int`         | `mise run verify-int`                       | Integration paths; Docker required      |
-| `release`            | `mise run release`                          | Version bumps (`--gh-release` optional) |
-| `standards_selftest` | `mise run standards_selftest`               | Payload changed                         |
-| `repo_audit`         | `mise run repo_audit`                       | On release/pin actions                  |
-| `agent_guard`        | embedded in `pre-pr` evidence + CI artifact | Always                                  |
+| Check         | Task                           | When Required                      |
+| ------------- | ------------------------------ | ---------------------------------- |
+| `verify`      | `mise run verify`              | Always (fast static checks)        |
+| `test`        | `mise run test`                | Via `pre-pr` on PRs (seed printed) |
+| `pr_contract` | `mise run pr_contract`         | On PRs (title + body sections)     |
+| `pr:policy`   | automatic (diff vs merge-base) | Always (size/ADR/lockfile)         |
+| `verify-int`  | `mise run verify-int`          | Integration paths; Docker required |
+
+| `standards_selftest` | `mise run standards_selftest` | Payload changed |
+| `repo_audit` | `mise run repo_audit` | On release/pin actions |
+| `agent_guard` | embedded in `pre-pr` evidence + CI artifact | Always |
 
 ### 3. Merge Lifecycle
 

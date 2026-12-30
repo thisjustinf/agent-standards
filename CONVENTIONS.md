@@ -71,7 +71,8 @@ A simple mnemonic: **dot = consumed, no dot = source**.
 git add standards/skills/new-skill/SKILL.md
 git commit -m "add new-skill"
 git push origin main
-mise run release -- --gh-release   # CHANGELOG + signed tag + GH Release
+# release-please (GitHub Action) watches for conventional commits
+# and opens a release PR automatically
 ```
 
 ### Portfolio Repo Consumer

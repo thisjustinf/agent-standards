@@ -16,7 +16,7 @@ repo_audit = "bash scripts/governance/repo-audit.sh"
 test = "bash scripts/core/test.sh"
 agent_guard = "bash scripts/core/agent-guard.sh"
 skills = "bash scripts/skills/skills.sh"
-release = "bash scripts/governance/release.sh"
+
 
 [tools]
 ast-grep = "0.51.4"

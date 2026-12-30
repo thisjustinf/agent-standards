@@ -1,7 +1,8 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See
-[standard-version][standard-version] for commit guidelines.
+All notable changes to this project will be documented in this file. Releases are
+automated via [release-please](https://github.com/googleapis/release-please)
+driven by [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## [0.1.6][v0.1.6] (2026-12-25)
 
@@ -37,20 +38,11 @@ All notable changes to this project will be documented in this file. See
 - **ssh:** correct allowed_signers to thisjustinf_signing key
   ([ef9f2c8][commit-ef9f2c8])
 
-## [0.1.4][v0.1.4] (2026-12-25)
+## [0.1.1][v0.1.1] (2026-12-24)
 
-## [0.1.3][v0.1.3] (2026-12-25)
-
-## [0.1.2][v0.1.2] (2026-12-24)
-
-## 0.1.1 (2026-12-24)
-
-[standard-version]: https://github.com/conventional-changelog/standard-version
 [v0.1.6]: https://github.com/thisjustinf/agent-standards/compare/v0.1.5...v0.1.6
 [v0.1.5]: https://github.com/thisjustinf/agent-standards/compare/v0.1.4...v0.1.5
-[v0.1.4]: https://github.com/thisjustinf/agent-standards/compare/v0.1.3...v0.1.4
-[v0.1.3]: https://github.com/thisjustinf/agent-standards/compare/v0.1.2...v0.1.3
-[v0.1.2]: https://github.com/thisjustinf/agent-standards/compare/v0.1.1...v0.1.2
+[v0.1.1]: https://github.com/thisjustinf/agent-standards/releases/tag/v0.1.1
 [issue-1]: https://github.com/thisjustinf/agent-standards/issues/1
 [issue-2]: https://github.com/thisjustinf/agent-standards/issues/2
 [issue-3]: https://github.com/thisjustinf/agent-standards/issues/3

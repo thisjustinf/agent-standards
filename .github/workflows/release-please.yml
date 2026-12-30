@@ -1,0 +1,42 @@
+name: Release Please
+
+# Triggers release-please to watch conventional commits and open release PRs.
+# On first run it will create a v1.0.0 release (release-as: 1.0.0).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    # Skip on release PRs to avoid infinite loops (release-please handles its own PRs)
+    if: ${{ !contains(github.event.head_commit.message, 'release-please:') }}
+    steps:
+      - name: Checkout
+        env:
+          REF_SHA: ${{ github.sha }}
+        run: |
+          git clone --no-checkout https://github.com/${{ github.repository }} .
+          git fetch origin
+          git checkout "$REF_SHA"
+
+      - name: Release Please
+        id: release-please
+        uses: googleapis/release-please-action@v4
+        with:
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The GITHUB_TOKEN cannot trigger CI on its own PRs.
+      # For full CI on release PRs, approve "Allow GitHub Actions to create
+      # and approve pull requests" in repo Settings > Actions > General.

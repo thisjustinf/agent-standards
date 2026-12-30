@@ -124,7 +124,7 @@ fi
 # Path and task reference checks
 
 echo "-> Checking docs reference mise run tasks exist..."
-for task in bootstrap verify verify-int arch guard docs diag up down pre-pr standards_selftest pr_contract repo_audit test agent_guard skills release; do
+for task in bootstrap verify verify-int arch guard docs diag up down pre-pr standards_selftest pr_contract repo_audit test agent_guard skills; do
 	if ! mise run "$task" --help >/dev/null 2>&1; then
 		echo "! Missing task: $task"
 		exit 1
