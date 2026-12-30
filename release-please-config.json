@@ -32,6 +32,7 @@
   "packages": {
     ".": {
       "release-type": "simple",
+      "release-as": "1.0.0",
       "changelog-path": "CHANGELOG.md",
       "include-component-in-tag": false,
       "include-v-in-tag": true
@@ -39,7 +40,6 @@
   },
   "include-v-in-tag": true,
   "include-component-in-tag": false,
-  "release-as": "1.0.0",
   "extra-files": [
     "CHANGELOG.md"
   ],
