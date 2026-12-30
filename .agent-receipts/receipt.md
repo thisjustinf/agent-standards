@@ -1,13 +1,13 @@
 
 # agent-guard Receipt
 
-**Generated:** 2026-12-24T22:43:10+00:00
+**Generated:** 2026-12-30T08:25:34+00:00
 
-- **Root directory:** /home/justinf/Dev/agent-standards
+- **Root directory:** /home/justinf/Dev/personal/agent-standards
 - **Touched files:**
     - none
 - **Allowlist status:** pass (with ADR)
 - **Test seed:** not run
 - **Checks run:** verify, test, guard, arch, docs
 
-*This receipt is embedded in  evidence and uploaded as a CI artifact.*
+*This receipt is embedded in $(mise run pre-pr) evidence and uploaded as a CI artifact.*

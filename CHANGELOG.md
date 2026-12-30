@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file. Releases ar
 automated via [release-please](https://github.com/googleapis/release-please)
 driven by [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [Unreleased]
+
+## [0.1.8][v0.1.8] (2026-12-30)
+
+### Features (0.1.8)
+
+- **docs:** add consumption guide with skills and CI wiring documentation
+  ([#9][issue-9])
+
 ## [0.1.7][v0.1.7] (2026-12-30)
 
 ### Bug Fixes (0.1.7)
@@ -47,6 +56,7 @@ driven by [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## [0.1.1][v0.1.1] (2026-12-24)
 
+[v0.1.8]: https://github.com/thisjustinf/agent-standards/compare/v0.1.7...v0.1.8
 [v0.1.7]: https://github.com/thisjustinf/agent-standards/compare/v0.1.6...v0.1.7
 [v0.1.6]: https://github.com/thisjustinf/agent-standards/compare/v0.1.5...v0.1.6
 [v0.1.5]: https://github.com/thisjustinf/agent-standards/compare/v0.1.4...v0.1.5
@@ -54,6 +64,7 @@ driven by [Conventional Commits](https://www.conventionalcommits.org/).
 [issue-1]: https://github.com/thisjustinf/agent-standards/issues/1
 [issue-2]: https://github.com/thisjustinf/agent-standards/issues/2
 [issue-3]: https://github.com/thisjustinf/agent-standards/issues/3
+[issue-9]: https://github.com/thisjustinf/agent-standards/issues/9
 [issue-8]: https://github.com/thisjustinf/agent-standards/issues/8
 [commit-3aff44f]: https://github.com/thisjustinf/agent-standards/commit/3aff44fb2e5ef6c24a6ba7ce09b239650931a8784dd00d25fe0835b5253101d9
 [commit-a27091d]: https://github.com/thisjustinf/agent-standards/commit/a27091dab9d521f4432877ad6ffcafd447e4a2f88ff8b145a856d54cb86e0ec2

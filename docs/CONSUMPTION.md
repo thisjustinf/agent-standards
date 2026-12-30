@@ -12,7 +12,6 @@ directly.
 
 ```bash
 git submodule add \
-  --branch v0.1.7 \
   https://github.com/<owner>/agent-standards.git \
   .standards
 git submodule update --init --recursive
@@ -28,9 +27,9 @@ git submodule update --remote .standards
 
 ```bash
 curl -sL \
-  "https://github.com/<owner>/agent-standards/archive/refs/tags/v0.1.7.tar.gz" \
-  | tar -xz --strip-components=2 -f - \
-    "agent-standards-v0.1.7/.standards"
+  "https://github.com/<owner>/agent-standards/archive/refs/tags/v0.1.8.tar.gz" \
+  | tar -xz --strip-components=3 -f - \
+    "agent-standards-v0.1.8/.standards"
 ```
 
 ## 2. mise.toml
@@ -57,11 +56,11 @@ diag             = "bash .standards/scripts/docs/diag.sh"
 up               = "bash .standards/scripts/infra/up.sh"
 down             = "bash .standards/scripts/infra/down.sh"
 test             = "bash .standards/scripts/core/test.sh"
-agent_guard      = "bash .standards/scripts/core/agent-guard.sh"
-skills           = "bash .standards/scripts/skills/skills.sh"
-pr_contract      = "bash .standards/scripts/governance/pr-contract.sh"
-repo_audit       = "bash .standards/scripts/governance/repo-audit.sh"
-standards_selftest = "bash .standards/scripts/governance/standards-selftest.sh"
+agent-guard      = "bash .standards/scripts/core/agent-guard.sh"
+skills             = "bash .standards/scripts/skills/skills.sh"
+pr-contract        = "bash .standards/scripts/governance/pr-contract.sh"
+repo-audit         = "bash .standards/scripts/governance/repo-audit.sh"
+standards-selftest = "bash .standards/scripts/governance/standards-selftest.sh"
 
 [tools]
 ast-grep         = "0.51.4"
@@ -233,12 +232,12 @@ This orchestrates:
 | `docs`               | markdownlint, lychee offline, ADR link checks            |
 | `diag`               | Redacted diagnostics bundle                              |
 | `test`               | Shuffled unit/property tests with seed                   |
-| `agent_guard`        | Versioned JSON + Markdown receipt                        |
+| `agent-guard`        | Versioned JSON + Markdown receipt                        |
 | `skills`             | Install/verify foundation skills                         |
 | `pre-pr`             | Full PR gate (orchestrates all above)                    |
-| `pr_contract`        | Conventional Commits title validation                    |
-| `repo_audit`         | Linear main history, signed tag verification             |
-| `standards_selftest` | Prove policy holds for current state                     |
+| `pr-contract`        | Conventional Commits title validation                    |
+| `repo-audit`         | Linear main history, signed tag verification             |
+| `standards-selftest` | Prove policy holds for current state                     |
 
 ### Individual task example
 
@@ -256,33 +255,101 @@ STANDARDS_DOCS_FIX=1 mise run docs
 mise run pre-pr
 ```
 
-## 5. CI / GitHub Actions
+## 5. Skills
 
-Add `.github/workflows/verify.yml` to your project:
+Core reusable skills live in `.standards/skills/`. Consumers should vendor
+them to their own `.agents/skills/` directory so that agent tooling can
+discover and load them.
 
-```yaml
-name: verify
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-jobs:
-  pre-pr:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install mise
-        uses: jdx/mise-action@v3
-
-      - name: Run pre-pr
-        run: mise run pre-pr
+```bash
+mkdir -p .agents/skills
+cp -r .standards/skills/* .agents/skills/
 ```
 
-## 6. Other required files
+### Available skills
+
+| Skill                 | Purpose                                              |
+| --------------------- | ---------------------------------------------------- |
+| `adr-author`          | Scaffold and validate Architecture Decision Records  |
+| `spec-to-slices`      | Convert a specification into implementation slices   |
+| `diff-audit`          | Audit git diffs for violations and policy compliance |
+| `runtime-triage`      | Diagnose runtime issues using native collectors      |
+| `incident-postmortem` | Structure and run a post-mortem investigation        |
+| `perf-bisect`         | Bisect commits that introduce performance regression |
+| `pr-author`           | Create a compliant pull request from the template    |
+
+Each skill is versioned in its `SKILL.md`. Consumers may pin to a specific
+tag or track the latest release.
+
+## 6. CI / GitHub Actions
+
+Your project should mirror the following files from agent-standards:
+
+### `.github/workflows/verify.yml`
+
+The main CI gate. It runs different jobs depending on the trigger:
+
+- **Push to `main`** → `verify` (fast static checks only)
+- **Pull request** → `pre-pr` + `pr_contract` + `repo_audit` (full gate)
+
+Key details:
+
+- Uses manual `git clone --no-checkout` instead of `actions/checkout` to
+  support SHA-256 object-format repos.
+- Installs mise via the official `mise.run` installer.
+- `pr_contract` reads the PR title and body from environment variables
+  (`PR_TITLE`, `PR_BODY`) and validates against the template schema.
+
+Copy the workflow file from agent-standards and adjust the `on:` triggers
+to match your branch naming convention:
+
+```bash
+cp standards/.github/workflows/verify.yml .github/workflows/verify.yml
+```
+
+### `.github/workflows/release-please.yml`
+
+Automates releases via release-please. It watches `main` for conventional
+commits and opens release PRs automatically.
+
+```bash
+cp standards/.github/workflows/release-please.yml .github/workflows/release-please.yml
+```
+
+This job requires a `GITHUB_TOKEN` (injected automatically) and references
+`release-please-config.json` and `.release-please-manifest.json` from the
+vendored `.standards/` payload.
+
+### `.github/pull_request_template.md`
+
+The PR template used by `pr_contract` for validation. Consumers must copy
+this and ensure every field is filled before opening a PR:
+
+```bash
+cp standards/.github/pull_request_template.md .github/pull_request_template.md
+```
+
+### `.github/allowed_signers`
+
+Advisory file listing SSH public keys authorized to sign release tags.
+Solo maintainers may skip this; multi-maintainer repos should populate it
+and enforce it via branch protection.
+
+```bash
+cp standards/.github/allowed_signers .github/allowed_signers
+```
+
+### `.github/dependabot.yml`
+
+Configures automated dependency updates for GitHub Actions and shell
+script dependencies. Adjust `package-ecosystem` entries to match your
+project's dependency types.
+
+```bash
+cp standards/.github/dependabot.yml .github/dependabot.yml
+```
+
+## 7. Other required files
 
 Your project must also include:
 
@@ -291,14 +358,15 @@ Your project must also include:
 - `REVIEW.md` — Review guidelines (copy from agent-standards or customize)
 - `docs/adr/` — Architecture Decision Records directory (use `adr-author`
   skill to scaffold)
-- `.github/pull_request_template.md` — PR template used by `pr_contract`
 
 ## Quick-start checklist
 
 - [ ] Vendor `.standards/` via submodule or snapshot
 - [ ] Copy `mise.toml` to project root
 - [ ] Copy and customize the language-specific config(s)
+- [ ] Vendor skills to `.agents/skills/`
 - [ ] Install mise and run `mise run pre-pr`
-- [ ] Add `.github/workflows/verify.yml`
-- [ ] Add `AGENTS.md`, `REVIEW.md`, `docs/adr/`,
-      `.github/pull_request_template.md`
+- [ ] Add `.github/workflows/verify.yml` and `.github/workflows/release-please.yml`
+- [ ] Add `.github/pull_request_template.md` and `.github/allowed_signers`
+- [ ] Add `.github/dependabot.yml`
+- [ ] Add `AGENTS.md`, `REVIEW.md`, `docs/adr/`

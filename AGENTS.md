@@ -64,7 +64,7 @@ Full-Stack AI.
 
 ### 5. Skills
 
-- Core reusable skills live in `standards/skills/<name>/SKILL.md`: `adr-author`,
+- Core reusable skills live in `.standards/skills/<name>/SKILL.md`: `adr-author`,
   `spec-to-slices`, `diff-audit`, `runtime-triage`, `incident-postmortem`,
   `perf-bisect`, `pr-author`.
 - Each skill has a versioned `SKILL.md`; consumers inherit these.
