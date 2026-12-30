@@ -1,27 +1,39 @@
-# import-linter configuration for agent-standards Python project
-
-# Enforces layering, forbidden imports, and acyclic sibling modules
+# import-linter configuration for agent-standards Python projects
+#
+# Consumers: copy this file as importlinter.toml (or merge into pyproject.toml
+#             under [tool.importlinter]). Adjust `root_package` and layer paths
+#             to match your project's package layout.
+#
+# Run: lint-imports
+# Docs: https://import-linter.readthedocs.io/
 
 [importlinter]
-root_package = agent_standards
+root_package = myapp
 
 [importlinter:contract:layers]
-
-# Higher layers may depend on lower layers, but not vice versa
-
+name = project layers
 type = layers
-layers = agent_standards.high agent_standards.medium agent_standards.low
+layers =
+    myapp.domain
+    myapp.application
+    myapp.infrastructure
+# Higher layers may depend on lower layers, but not vice versa.
+# Consumers: reorder this list if your project uses a different hierarchy.
 
 [importlinter:contract:forbidden]
-
-# These modules must never import each other
-
+name = no cross-domain imports
 type = forbidden
-modules = [agent_standards.high.module_a, agent_standards.high.module_b]
+modules =
+    myapp.domain
+    myapp.application
+# These modules must never import each other.
+# Consumers: replace with your actual module pairs.
 
 [importlinter:contract:independence]
-
-# These modules must not import each other
-
+name = sibling independence
 type = independence
-modules = [agent_standards.medium.module_x, agent_standards.medium.module_y]
+modules =
+    myapp.domain.user
+    myapp.domain.auth
+# These modules must not import each other.
+# Consumers: replace with your actual sibling module paths.
