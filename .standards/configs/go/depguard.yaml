@@ -1,16 +1,78 @@
-# depguard configuration for Go - agent-standards
+# depguard configuration for Go (golangci-lint plugin)
+#
+# Consumers: copy this file as .golangci.yaml (or merge into existing config)
+#             and adjust the `conf` blocks to match your package layout.
+#
+# Docs: https://golangci-lint.run/usage/linters/#depguard
 
-# Per-package import deny lists
+linters-settings:
+  depguard:
+    # Rules for the default list (applies to every package unless overridden)
+    # The default list includes: "standard-library"
+    rules:
+      # Main rule list: name :: separator
+      main:
+        # Allow the standard library everywhere
+        - list: standard-library
+          action: allow
+        # Deny packages in the main package (replace with your module path)
+        - list:
+            - "github.com/davecgh/go-spew/spew"
+            - "github.com/stretchr/testify"
+          action: deny
+          files:
+            - "$all"
+            - "!!test"
+          deny:
+            - pkg: "github.com/davecgh/go-spew/spew"
+              desc: "Use 'slices' or 'fmt' instead of go-spew"
+            - pkg: "github.com/stretchr/testify"
+              desc: "Use 'testing' standard library in production code"
 
-package(
-  include:pattern: "*"
-  deny(
-    include:pattern: "*"
-    # Disallow database imports in domain layer
-    blamer: "depguard"
-    # Example: disallow sql imports in domain
-    # rules:
-    #   - pattern: "github.com/*/sql"
-    #     action: deny
-  )
-)
+    # Per-package configuration blocks
+    # Each `conf` block applies to a specific package pattern
+    files:
+      # Domain layer — no infrastructure / database imports
+      - "!**/internal/domain/**/*.go"
+        list:
+          - "database/sql"
+          - "github.com/jmoiron/sqlx"
+          - "gorm.io/gorm"
+        action: deny
+        deny:
+          - pkg: "database/sql"
+            desc: "Domain layer must not depend on database packages"
+          - pkg: "github.com/jmoiron/sqlx"
+            desc: "Domain layer must not depend on sqlx"
+          - pkg: "gorm.io/gorm"
+            desc: "Domain layer must not depend on gorm"
+
+      # Application layer — no direct infrastructure imports
+      - "!**/internal/application/**/*.go"
+        list:
+          - "github.com/go-sql-driver/mysql"
+          - "github.com/lib/pq"
+        action: deny
+        deny:
+          - pkg: "github.com/go-sql-driver/mysql"
+            desc: "Application layer must not import driver directly; use repository abstraction"
+          - pkg: "github.com/lib/pq"
+            desc: "Application layer must not import driver directly; use repository abstraction"
+
+      # Infrastructure layer — allow everything (no deny rules)
+      - "!**/internal/infrastructure/**/*.go"
+        list:
+          - "standard-library"
+        action: allow
+
+    # Lists referenced above (consumers can add their own)
+    # The "standard-library" list is implicit; add custom lists here:
+    #
+    #   allow-all:
+    #     - list: "standard-library"
+    #       action: allow
+    #   deny-testing:
+    #     - list: "standard-library"
+    #       action: deny
+    #       files:
+    #         - "!**/*_test.go"

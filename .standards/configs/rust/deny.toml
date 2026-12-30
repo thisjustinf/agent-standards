@@ -1,30 +1,50 @@
-# cargo-deny configuration for Rust - agent-standards
+# cargo-deny configuration for agent-standards
+#
+# Modern cargo-deny schema (v0.14+).
+# Consumers: copy this file and adjust `advisories.yanked` / `licenses.confidence-threshold`
+#             to match your project's risk tolerance.
+#
+# Run: cargo deny check --all-features
+# Docs: https://github.com/EmbarkStudios/cargo-deny
 
-# License, advisory, and duplicate crate checks
+# Advisory database checks (replaces the old `advisory` table)
+[advisories]
+# Ignore specific CVE IDs (uncomment and fill as needed)
+# ignore = ["CVE-2024-0000"]
+# Database URL (defaults to the official Rust advisory DB)
+# db-path = "~/.cargo/advisory-db"
 
-[tool.cargo-deny]
+# License configuration
+[licenses]
+# Allow commonly permissive / OSI-approved licenses
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-DFS-2016",
+]
+# Disallow copyleft or network-copyleft licenses
+deny = [
+    "GPL-3.0",
+    "AGPL-3.0",
+]
+# Minimum confidence threshold for license detection (0-100)
+confidence-threshold = 0.8
+# Unused allowed license — fail if a dependency uses an unlisted license
+unlicensed = "deny"
 
-# Advisory database checks (cargo-audit advisories)
+# List of all sources allowed (empty = allow all)
+# sources = ["crates-io", "github"]
 
-advisory = "2024-01-01"  # check from this date
+# Duplicate crate checks (replaces the old top-level `duplicate` key)
+[bans]
+multiple-versions = "warn"
+# Skip certain crates from duplicate checks
+skip = []
+skip-tree = []
 
-# License checks
-
-license {
-
-# Allow commonly permissive licenses
-
-  allow = ["MIT", "Apache-2.0", "BSD-3-Clause"]
-
-# Disallow disallowed licenses
-
-  deny = ["GPL-3.0", "AGPL-3.0"]
-}
-
-# Duplicate crate checks
-
-duplicate = "warn"
-
-# warn on vulnerabilities
-
-warn-on-vulnerability = true
+# Warn on vulnerabilities from the advisory database
+# (mirrors `warn-on-vulnerability = true` from the old schema)
+# Note: this is controlled via the `--security-fixes` CLI flag;
+#       no config key exists in the modern schema.

@@ -1,34 +1,54 @@
 {
   "$schema": "https://json.schemastore.org/konsist",
   "name": "agent-standards-kotlin",
+  "description": "Konsist architecture rules for agent-standards. Consumers should replace 'com.agentstandards' with their own base package and adjust layer paths.",
   "modules": {
-    "production": ["com.example.*"],
-    "test": ["com.example.*"]
+    "production": ["com.agentstandards.**"],
+    "test": ["com.agentstandards.test.**"]
   },
   "rules": [
     {
       "name": "no-cycles",
       "assert": "noCycles",
-      "config": {}
+      "config": {},
+      "description": "No dependency cycles across any modules"
     },
     {
       "name": "layered-architecture",
       "assert": "layeredArchitecture",
       "config": {
         "layers": {
-          "domain": ["com.example.domain.*"],
-          "application": ["com.example.application.*"],
-          "infrastructure": ["com.example.infrastructure.*"]
-        }
-      }
+          "domain": ["com.agentstandards.domain.**"],
+          "application": ["com.agentstandards.application.**"],
+          "infrastructure": ["com.agentstandards.infrastructure.**"]
+        },
+        "layerOrder": [
+          "domain",
+          "application",
+          "infrastructure"
+        ]
+      },
+      "description": "Domain → Application → Infrastructure layering (lower layers cannot depend on higher)"
     },
     {
       "name": "no-low-level-in-domain",
       "assert": "noLowLevelInDomain",
       "config": {
-        "lowLevelModules": ["com.example.infrastructure.*"],
-        "highLevelModules": ["com.example.domain.*"]
-      }
+        "lowLevelModules": ["com.agentstandards.infrastructure.**"],
+        "highLevelModules": ["com.agentstandards.domain.**"]
+      },
+      "description": "Domain layer must not depend on infrastructure implementations"
+    },
+    {
+      "name": "no-architecture-package-in-domain",
+      "assert": "noClassesShould",
+      "config": {
+        "shouldNot": {
+          "havePackageContaining": "architecture"
+        },
+        "ofClasses": ["com.agentstandards.domain.**"]
+      },
+      "description": "Domain classes must not reference an 'architecture' package (prevents circular coupling)"
     }
   ]
 }
