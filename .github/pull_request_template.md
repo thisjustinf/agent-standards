@@ -6,11 +6,17 @@
 
 ## Scope & links
 
-Ref: ADR:
+Ref:
+
+ADR:
 
 ## Risk & rollback
 
-Flags: Rollback: Migration/data:
+Flags:
+
+Rollback:
+
+Migration/data:
 
 ## Verification
 
