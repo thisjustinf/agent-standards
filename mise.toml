@@ -1,6 +1,6 @@
 [tasks]
 bootstrap = "bash scripts/bootstrap/bootstrap.sh"
-install-hooks = "pre-commit install"
+install-hooks = "pre-commit install --install-hooks"
 pre-pr = "bash scripts/core/pre-pr.sh"
 verify = "bash scripts/core/verify.sh"
 verify-int = "bash scripts/infra/verify-integration.sh"
@@ -10,11 +10,11 @@ docs = "bash scripts/docs/docs.sh"
 diag = "bash scripts/docs/diag.sh"
 up = "bash scripts/infra/up.sh"
 down = "bash scripts/infra/down.sh"
-standards_selftest = "bash scripts/governance/standards-selftest.sh"
-pr_contract = "bash scripts/governance/pr-contract.sh"
-repo_audit = "bash scripts/governance/repo-audit.sh"
+standards-selftest = "bash scripts/governance/standards-selftest.sh"
+pr-contract = "bash scripts/governance/pr-contract.sh"
+repo-audit = "bash scripts/governance/repo-audit.sh"
 test = "bash scripts/core/test.sh"
-agent_guard = "bash scripts/core/agent-guard.sh"
+agent-guard = "bash scripts/core/agent-guard.sh"
 skills = "bash scripts/skills/skills.sh"
 
 

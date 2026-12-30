@@ -1,0 +1,8 @@
+# SSH allowed signers for release tag verification
+# Format: <key-type> <key-fingerprint> <committer-email>
+#
+# Add maintainer SSH keys here for `git verify-tag` to pass.
+# Each line: key-type fingerprint email
+#
+# Example:
+# ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG... maintainer@agent-standards.dev

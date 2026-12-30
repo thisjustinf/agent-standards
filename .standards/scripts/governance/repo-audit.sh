@@ -2,7 +2,7 @@
 
 # repo:audit - Linear main history + signed release tag verification
 
-# CODEOWNERS advisory for /standards/, /mise.toml/, /docs/adr/
+# CODEOWNERS advisory for /.standards/, /mise.toml/, /docs/adr/
 
 set -euo pipefail
 
@@ -16,7 +16,7 @@ fi
 . "$PAYLOAD_ROOT/scripts/lib/output.sh"
 
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
-STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/standards}"
+STANDARDS_DIR="${STANDARDS_DIR:-$ROOT_DIR/.standards}"
 
 require_tool rg "repo-audit inspects history and metadata with ripgrep"
 
@@ -54,7 +54,7 @@ echo "-> Checking CODEOWNERS ownership routing..."
 CODEOWNERS_FILE="$ROOT_DIR/.github/CODEOWNERS"
 if [ -f "$CODEOWNERS_FILE" ]; then
 	echo "  CODEOWNERS present at .github/CODEOWNERS"
-	for path in "/standards/" "/mise.toml/" "/docs/adr/"; do
+	for path in "/.standards/" "/mise.toml/" "/docs/adr/"; do
 		if rg -q --fixed-strings "$path" "$CODEOWNERS_FILE"; then
 			echo "  OK: CODEOWNERS covers $path"
 		else

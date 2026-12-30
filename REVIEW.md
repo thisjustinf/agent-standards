@@ -12,7 +12,7 @@ portfolio repos.
 - Fill all required sections in the PR template (supplied at
   `.github/pull_request_template.md`). Agents must follow the `pr-author`
   skill: copy the template to a body file, fill every field, validate with
-  `mise run pr_contract`, then `gh pr create --body-file` (never `--fill` alone).
+  `mise run pr-contract`, then `gh pr create --body-file` (never `--fill` alone).
 - PR title must follow Conventional Commits and match the branch type.
 
 ### 2. Required Status Checks (merge gate)
@@ -25,13 +25,13 @@ protection requires these status checks, not an approval quota.
 | ------------- | ------------------------------ | ---------------------------------- |
 | `verify`      | `mise run verify`              | Always (fast static checks)        |
 | `test`        | `mise run test`                | Via `pre-pr` on PRs (seed printed) |
-| `pr_contract` | `mise run pr_contract`         | On PRs (title + body sections)     |
+| `pr-contract` | `mise run pr-contract`         | On PRs (title + body sections)     |
 | `pr:policy`   | automatic (diff vs merge-base) | Always (size/ADR/lockfile)         |
 | `verify-int`  | `mise run verify-int`          | Integration paths; Docker required |
 
-| `standards_selftest` | `mise run standards_selftest` | Payload changed |
-| `repo_audit` | `mise run repo_audit` | On release/pin actions |
-| `agent_guard` | embedded in `pre-pr` evidence + CI artifact | Always |
+| `standards-selftest` | `mise run standards-selftest` | Payload changed |
+| `repo-audit` | `mise run repo-audit` | On release/pin actions |
+| `agent-guard` | embedded in `pre-pr` evidence + CI artifact | Always |
 
 ### 3. Merge Lifecycle
 

@@ -45,7 +45,7 @@ for the full consumption pattern.
 | guard       | `mise run guard`       | Via pre-pr on PRs         |
 | docs        | `mise run docs`        | Via pre-pr on PRs         |
 | pre-pr      | `mise run pre-pr`      | Before PR merge           |
-| agent_guard | `mise run agent_guard` | Always                    |
+| agent-guard | `mise run agent-guard` | Always                    |
 
 ### Commit Convention
 
