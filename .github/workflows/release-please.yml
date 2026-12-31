@@ -16,26 +16,23 @@ jobs:
   release-please:
     name: release-please
     runs-on: ubuntu-latest
-    # Skip on release PRs to avoid infinite loops (release-please handles its own PRs)
-    if: ${{ !contains(github.event.head_commit.message, 'release-please:') }}
+    # Skip on release-please's own commits to avoid unnecessary re-runs.
+    # release-please is idempotent, so this is an optimization, not a fix.
+    if: ${{ !contains(github.event.head_commit.message, 'release-please') }}
     steps:
       - name: Checkout
-        env:
-          REF_SHA: ${{ github.sha }}
-        run: |
-          git clone --no-checkout https://github.com/${{ github.repository }} .
-          git fetch origin
-          git checkout "$REF_SHA"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Release Please
         id: release-please
         uses: googleapis/release-please-action@v4
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # The GITHUB_TOKEN cannot trigger CI on its own PRs.
       # For full CI on release PRs, approve "Allow GitHub Actions to create
