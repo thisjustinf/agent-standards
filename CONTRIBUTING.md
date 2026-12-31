@@ -37,15 +37,15 @@ for the full consumption pattern.
 
 ### Code Quality Gates
 
-| Task        | Command                | When                      |
-| ----------- | ---------------------- | ------------------------- |
-| verify      | `mise run verify`      | Always (format/lint/type) |
+| Task        | Command                | When                             |
+| ----------- | ---------------------- | -------------------------------- |
+| verify      | `mise run verify`      | Always (format/lint/type)        |
 | test        | `mise run test`        | BATS, smoke, and language suites |
-| arch        | `mise run arch`        | Via pre-pr on PRs         |
-| guard       | `mise run guard`       | Via pre-pr on PRs         |
-| docs        | `mise run docs`        | Via pre-pr on PRs         |
-| pre-pr      | `mise run pre-pr`      | Before PR merge           |
-| agent-guard | `mise run agent-guard` | Always                    |
+| arch        | `mise run arch`        | Via pre-pr on PRs                |
+| guard       | `mise run guard`       | Via pre-pr on PRs                |
+| docs        | `mise run docs`        | Via pre-pr on PRs                |
+| pre-pr      | `mise run pre-pr`      | Before PR merge                  |
+| agent-guard | `mise run agent-guard` | Always                           |
 
 `mise run test` executes `tests/scripts/**/*.bats` when present, as well as
 consumer smoke and supported language suites. BATS is pinned in the repository's
