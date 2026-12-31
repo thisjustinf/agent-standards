@@ -14,7 +14,7 @@ assert_file_exists() {
 }
 
 assert_contains() {
-	echo "$1" | grep -qF "$2" || {
+	echo "$1" | rg -qF -- "$2" || {
 		echo "FAIL: '$2' not found in: $1" >&2; return 1
 	}
 }
