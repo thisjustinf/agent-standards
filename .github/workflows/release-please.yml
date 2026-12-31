@@ -20,17 +20,16 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'release-please:') }}
     steps:
       - name: Checkout
-        env:
-          REF_SHA: ${{ github.sha }}
-        run: |
-          git clone --no-checkout https://github.com/${{ github.repository }} .
-          git fetch origin
-          git checkout "$REF_SHA"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Release Please
         id: release-please
         uses: googleapis/release-please-action@v4
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commitish: ${{ github.sha }}
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
