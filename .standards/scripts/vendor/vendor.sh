@@ -230,7 +230,7 @@ if [ -f "$gitignore" ]; then
 			echo "FATAL: .gitignore is not a regular file: $gitignore" >&2
 			exit 1
 		fi
-		if ! grep -qF "$entry" "$gitignore" 2>/dev/null; then
+		if ! rg -qF "$entry" "$gitignore" 2>/dev/null; then
 			# Ensure file ends with newline before appending (Bug 8: High — trailing newline)
 			if [ -s "$gitignore" ]; then
 				last_char=$(tail -c 1 "$gitignore" | xxd -p)

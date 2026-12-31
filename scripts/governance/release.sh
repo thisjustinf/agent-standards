@@ -37,11 +37,11 @@ get_version() {
 		exit 1
 	fi
 	# Parse version from JSON (no jq dependency — use grep/sed)
-	grep '"version"' "$MANIFEST_FILE" | sed 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/'
+	rg '"version"' "$MANIFEST_FILE" | sed 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/'
 }
 
 check_github_auth() {
-	if ! < <(gh auth status 2>/dev/null) grep -q 'Token scopes'; then
+	if ! < <(gh auth status 2>/dev/null) rg -q 'Token scopes'; then
 		echo "ERROR: Not authenticated to GitHub. Run 'gh auth login'." >&2
 		exit 1
 	fi
@@ -160,7 +160,7 @@ cmd_tag() {
 	local tag="v$version"
 
 	# Check if tag already exists
-	if < <(git tag -l "$tag") grep -qx "$tag"; then
+	if < <(git tag -l "$tag") rg -qx "$tag"; then
 		echo "Tag $tag already exists locally."
 		return 0
 	fi
@@ -172,7 +172,7 @@ cmd_tag() {
 	fi
 
 	# Check if version has a corresponding release
-	if < <(gh release list --json tagName) grep -q "$tag"; then
+	if < <(gh release list --json tagName) rg -q "$tag"; then
 		echo "Release $tag already exists."
 		return 0
 	fi
@@ -207,7 +207,7 @@ cmd_tag() {
 	echo "Creating tag $tag..."
 
 	# Create the tag (signed if gpg is available)
-	if command -v gpg &>/dev/null && < <(gpg --list-keys 2>/dev/null | head -1) grep -q "pub"; then
+	if command -v gpg &>/dev/null && < <(gpg --list-keys 2>/dev/null) rg -q "^pub"; then
 		echo "  Creating signed tag with gpg..."
 		if git tag -s "$tag" -m "Release $tag" 2>/dev/null; then
 			echo "  Tag created locally."
@@ -249,7 +249,7 @@ cmd_dry_run() {
 	# Collect all conventional commit types since last release
 	local commit_types
 	commit_types="$(git log "${last_tag}..HEAD" --pretty=format:'%s' 2>/dev/null |
-		grep -Ei '^(feat|fix|perf|refactor|chore|docs|test|style|build|ci|revert|BREAKING)' || true)"
+		rg -Ei '^(feat|fix|perf|refactor|chore|docs|test|style|build|ci|revert|BREAKING)' || true)"
 
 	if [ -z "$commit_types" ]; then
 		echo "No conventional commits found since $last_tag."
@@ -273,7 +273,7 @@ cmd_dry_run() {
 
 	# Also check CHANGELOG for unreleased breaking changes
 	if [ -f "$CHANGELOG" ]; then
-		if grep -qi 'BREAKING' "$CHANGELOG" 2>/dev/null; then
+		if rg -qi 'BREAKING' "$CHANGELOG" 2>/dev/null; then
 			major=1
 		fi
 	fi
