@@ -17,7 +17,6 @@ test = "bash scripts/core/test.sh"
 agent-guard = "bash scripts/core/agent-guard.sh"
 skills = "bash scripts/skills/skills.sh"
 vendor = "bash scripts/vendor/vendor.sh"
-release = "bash scripts/governance/release.sh"
 
 
 [tools]
