@@ -107,4 +107,3 @@ Every consuming repo should have its own `mise.toml`, `AGENTS.md`, `REVIEW.md`,
 ## License
 
 MIT License - Copyright (c) 2026 Justin F.
-# BATS test coverage for release.sh
