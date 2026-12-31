@@ -233,9 +233,12 @@ if [ -f "$gitignore" ]; then
 		if ! rg -qF -- "$entry" "$gitignore" 2>/dev/null; then
 			# Ensure file ends with newline before appending (Bug 8: High — trailing newline)
 			if [ -s "$gitignore" ]; then
-				last_char=$(tail -c 1 "$gitignore" | xxd -p)
-				if [ "$last_char" != "0a" ] && [ -n "$last_char" ]; then
-					echo "" >>"$gitignore"
+				last_char=$(
+					tail -c 1 "$gitignore"
+					printf '.'
+				)
+				if [ "$last_char" != $'\n.' ]; then
+					printf '\n' >>"$gitignore"
 				fi
 			fi
 			echo "$entry" >>"$gitignore"

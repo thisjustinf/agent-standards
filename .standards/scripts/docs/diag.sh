@@ -62,7 +62,7 @@ EOF
 # Redaction check
 
 echo "-> Checking for unredacted secrets in bundle..."
-if rg -qi --hidden -e 'sk_live_' -e 'api_key' -e 'secret[^\s]{20,}' -e 'token=[^&\s]+' --glob '!*.json' "$BUNDLE_DIR" >/dev/null 2>&1; then
+if rg -qi --hidden -e 'sk_live_' -e 'api_key' -e 'secret[^[:space:]]{20,}' -e 'token=[^&[:space:]]+' --glob '!*.json' "$BUNDLE_DIR" >/dev/null 2>&1; then
 	echo "! WARNING: Possible unredacted secrets in bundle directory"
 	rm -rf "$BUNDLE_DIR"
 	exit 1

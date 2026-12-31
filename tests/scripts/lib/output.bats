@@ -5,11 +5,24 @@
 SCRIPT_DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 OUTPUT_SH="$REPO_ROOT/.standards/scripts/lib/output.sh"
+FALLBACK_BIN=""
 
 setup() {
 	# Source the output library
 	# shellcheck source=/dev/null
 	source "$OUTPUT_SH"
+}
+
+teardown() {
+	if [ -n "$FALLBACK_BIN" ]; then
+		rm -rf "$FALLBACK_BIN"
+	fi
+}
+
+make_fallback_path() {
+	FALLBACK_BIN="$(mktemp -d)"
+	ln -s "$(command -v grep)" "$FALLBACK_BIN/grep"
+	ln -s "$(command -v find)" "$FALLBACK_BIN/find"
 }
 
 # --- require_tool ---
@@ -25,6 +38,63 @@ setup() {
 	run bash -c "source '$OUTPUT_SH' && require_tool '__bats_nonexistent_tool_xyz__' 'test reason'" 2>&1
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"FATAL: __bats_nonexistent_tool_xyz__ not installed"* ]]
+}
+
+# --- rg/fd fallbacks ---
+
+@test "rg fallback uses grep with recursive glob filters" {
+	local search_dir
+	search_dir="$(mktemp -d)"
+	mkdir -p "$search_dir/nested"
+	printf 'needle\n' >"$search_dir/keep.txt"
+	printf 'needle\n' >"$search_dir/skip.tmp"
+	printf 'needle\n' >"$search_dir/excluded.txt"
+	printf 'needle\n' >"$search_dir/.hidden.txt"
+	printf 'needle\n' >"$search_dir/nested/child.txt"
+	make_fallback_path
+
+	run env PATH="$FALLBACK_BIN" /bin/bash -c \
+		'source "$1"; rg -l --glob "*.txt" --glob "!excluded.txt" needle "$2"' _ "$OUTPUT_SH" "$search_dir"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"$search_dir/keep.txt"* ]]
+	[[ "$output" == *"$search_dir/nested/child.txt"* ]]
+	[[ "$output" != *"excluded.txt"* ]]
+	[[ "$output" != *".hidden.txt"* ]]
+
+	run env PATH="$FALLBACK_BIN" /bin/bash -c \
+		'source "$1"; rg --hidden -l --glob "*.txt" needle "$2"' _ "$OUTPUT_SH" "$search_dir"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"$search_dir/.hidden.txt"* ]]
+
+	run env PATH="$FALLBACK_BIN" /bin/bash -c \
+		'source "$1"; printf "needle\n" | rg -q "needle"' _ "$OUTPUT_SH"
+	[ "$status" -eq 0 ]
+
+	rm -rf "$search_dir"
+}
+
+@test "fd fallback uses find with extensions and exclusions" {
+	local search_dir
+	search_dir="$(mktemp -d)"
+	mkdir -p "$search_dir/src" "$search_dir/node_modules/pkg" "$search_dir/.cache"
+	: >"$search_dir/src/app.ts"
+	: >"$search_dir/node_modules/pkg/vendor.ts"
+	: >"$search_dir/.cache/generated.ts"
+	make_fallback_path
+
+	run env PATH="$FALLBACK_BIN" /bin/bash -c \
+		'source "$1"; fd --type f --extension ts --exclude node_modules . "$2"' _ "$OUTPUT_SH" "$search_dir"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"$search_dir/src/app.ts"* ]]
+	[[ "$output" != *"node_modules"* ]]
+	[[ "$output" != *".cache"* ]]
+
+	run env PATH="$FALLBACK_BIN" /bin/bash -c \
+		'source "$1"; fd --type f --extension ts --hidden . "$2"' _ "$OUTPUT_SH" "$search_dir"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"$search_dir/.cache/generated.ts"* ]]
+
+	rm -rf "$search_dir"
 }
 
 # --- show_trimmed_file ---

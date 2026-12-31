@@ -34,7 +34,7 @@ ALLOWLIST_STATUS="pass"
 SUPPRESSION_MATCHES=$(rg -n -i --hidden \
 	--glob '*.ts' --glob '*.js' --glob '*.py' --glob '*.sh' \
 	--glob '!.git/**' --glob '!node_modules/**' --glob '!.agent-receipts/**' \
-	'#\s*(ts-ignore|type: ignore|shellcheck disable)' "$ROOT_DIR" 2>/dev/null || true)
+	'#[[:space:]]*(ts-ignore|type: ignore|shellcheck disable)' "$ROOT_DIR" 2>/dev/null || true)
 if [ -n "$SUPPRESSION_MATCHES" ]; then
 	if printf '%s\n' "$SUPPRESSION_MATCHES" | rg -qi "ADR"; then
 		ALLOWLIST_STATUS="pass (with ADR)"

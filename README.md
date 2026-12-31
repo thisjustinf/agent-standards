@@ -41,7 +41,7 @@ git clone git@github.com:thisjustinf/agent-standards.git
 cd agent-standards
 mise run bootstrap       # init .standards, verify pinned tools
 mise run verify          # fast static checks (no unit tests)
-mise run test            # shuffled unit tests with seed print
+mise run test            # BATS, consumer smoke, and language tests
 mise run arch            # architecture policy checks
 mise run guard           # anti-pattern + secret/PII scans
 mise run docs            # oxfmt, markdownlint, lychee offline, ADR links
