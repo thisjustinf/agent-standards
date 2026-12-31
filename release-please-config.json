@@ -32,7 +32,12 @@
   "include-v-in-tag": true,
   "include-component-in-tag": false,
   "extra-files": [
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    {
+      "type": "json",
+      "path": "package.json",
+      "jsonpath": "$.version"
+    }
   ],
   "prerelease": false,
   "group-compare-filter": "",
