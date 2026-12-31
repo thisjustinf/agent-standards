@@ -1,12 +1,26 @@
 #!/usr/bin/env bats
 # vendor - Tests for the vendor distribution script
+# shellcheck disable=SC2097,SC2098
 
 SCRIPT_DIR="$(cd "$(dirname "${BATS_TEST_FILENAME}")" && pwd)"
-STANDARDS_DIR="$(dirname "$SCRIPT_DIR")"
-PAYLOAD_ROOT="$(cd "$STANDARDS_DIR/../.standards" && pwd)"
-CONSUMER_DIR="$(mktemp -d)"
+STANDARDS_DIR="$(cd "$SCRIPT_DIR/../../../.standards" && pwd)"
+PAYLOAD_ROOT="$STANDARDS_DIR"
+
+# Plain assertion helpers (no bats-contrib dependency)
+assert_file_exists() {
+	[ -f "$1" ] || {
+		echo "FAIL: file not found: $1" >&2; return 1
+	}
+}
+
+assert_contains() {
+	echo "$1" | grep -qF "$2" || {
+		echo "FAIL: '$2' not found in: $1" >&2; return 1
+	}
+}
 
 setup() {
+	CONSUMER_DIR="$(mktemp -d)"
 	cd "$CONSUMER_DIR" || exit
 	git init -q
 	git config user.email "test@test.com"
@@ -14,7 +28,9 @@ setup() {
 }
 
 teardown() {
-	rm -rf "$CONSUMER_DIR"
+	if [ -n "${CONSUMER_DIR:-}" ] && [ -d "$CONSUMER_DIR" ]; then
+		rm -rf "$CONSUMER_DIR"
+	fi
 }
 
 # ─── Language Detection ───────────────────────────────────────────────────────
@@ -22,7 +38,6 @@ teardown() {
 @test "vendor detects no language indicators" {
 	local output
 	output=$(PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" 2>&1) || true
-	# Should show a warning about no indicators
 	assert_contains "$output" "WARNING"
 }
 
@@ -36,8 +51,6 @@ teardown() {
 @test "vendor detects Cargo.toml as Rust" {
 	echo '[package]' >"$CONSUMER_DIR/Cargo.toml"
 	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
-	# Config files filtered by language should NOT be copied (no JS config for Rust)
-	# But standards.toml should always be copied
 	assert_file_exists "$CONSUMER_DIR/standards.toml"
 }
 
@@ -56,6 +69,46 @@ teardown() {
 @test "vendor respects explicit LANGUAGES override" {
 	PAYLOAD_ROOT="$PAYLOAD_ROOT" LANGUAGES="ts,go" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
 	assert_file_exists "$CONSUMER_DIR/dependency-cruiser.config.js"
+}
+
+# ─── TOML [languages] Override ────────────────────────────────────────────────
+
+@test "vendor respects standards.toml [languages] override" {
+	cat >"$CONSUMER_DIR/standards.toml" <<'TOML'
+[languages]
+languages = ["elixir"]
+TOML
+	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
+	assert_file_exists "$CONSUMER_DIR/standards.toml"
+}
+
+@test "vendor handles empty [languages] section gracefully" {
+	cat >"$CONSUMER_DIR/standards.toml" <<'TOML'
+[languages]
+TOML
+	echo '{}' >"$CONSUMER_DIR/package.json"
+	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
+	assert_file_exists "$CONSUMER_DIR/standards.toml"
+}
+
+@test "vendor handles multi-value TOML array correctly" {
+	cat >"$CONSUMER_DIR/standards.toml" <<'TOML'
+[languages]
+languages = ["python", "typescript"]
+TOML
+	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
+	assert_file_exists "$CONSUMER_DIR/dependency-cruiser.config.js"
+	assert_file_exists "$CONSUMER_DIR/standards.toml"
+}
+
+# ─── Mixed Language Detection ─────────────────────────────────────────────────
+
+@test "vendor detects multiple languages from project files" {
+	echo '{}' >"$CONSUMER_DIR/package.json"
+	echo 'module example.com/test' >"$CONSUMER_DIR/go.mod"
+	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
+	assert_file_exists "$CONSUMER_DIR/dependency-cruiser.config.js"
+	assert_file_exists "$CONSUMER_DIR/standards.toml"
 }
 
 # ─── Distribution ─────────────────────────────────────────────────────────────
@@ -84,6 +137,13 @@ teardown() {
 	assert_file_exists "$CONSUMER_DIR/docs/adr/0001-trunk-based-delivery.md"
 }
 
+@test "vendor distributes parent-origin files (AGENTS.md, REVIEW.md)" {
+	echo '{}' >"$CONSUMER_DIR/package.json"
+	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
+	assert_file_exists "$CONSUMER_DIR/AGENTS.md"
+	assert_file_exists "$CONSUMER_DIR/REVIEW.md"
+}
+
 @test "vendor creates .gitignore with required entries" {
 	echo '{}' >"$CONSUMER_DIR/package.json"
 	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
@@ -93,6 +153,16 @@ teardown() {
 	assert_contains "$content" ".standards/"
 	assert_contains "$content" ".agents/"
 	assert_contains "$content" ".mise/"
+}
+
+@test "vendor appends .gitignore entries correctly (no concatenation)" {
+	printf '.node_modules/' >"$CONSUMER_DIR/.gitignore"
+	echo '{}' >"$CONSUMER_DIR/package.json"
+	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
+	local content
+	content=$(cat "$CONSUMER_DIR/.gitignore")
+	assert_contains "$content" ".standards/"
+	assert_contains "$content" ".node_modules/"
 }
 
 @test "vendor is idempotent - second run skips all files" {
@@ -107,13 +177,30 @@ teardown() {
 
 @test "vendor handles missing source gracefully" {
 	echo '{}' >"$CONSUMER_DIR/package.json"
-	# Temporarily rename a source file
 	local src_file="$PAYLOAD_ROOT/docs/adr/0009-shell-test-framework.md"
 	if [ -f "$src_file" ]; then
 		mv "$src_file" "${src_file}.bak"
 		PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
 		mv "${src_file}.bak" "$src_file"
 	fi
-	# Script should not fail
-	assert_output ""
+}
+
+# ─── Validation ───────────────────────────────────────────────────────────────
+
+@test "vendor fails with non-existent PAYLOAD_ROOT" {
+	local output
+	output=$(PAYLOAD_ROOT="/nonexistent/path" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" 2>&1) || true
+	assert_contains "$output" "FATAL"
+}
+
+@test "vendor fails with non-existent ROOT_DIR" {
+	local output
+	output=$(ROOT_DIR="/nonexistent/root" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" 2>&1) || true
+	assert_contains "$output" "FATAL"
+}
+
+@test "vendor distributes .github/allowed_signers" {
+	echo '{}' >"$CONSUMER_DIR/package.json"
+	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
+	assert_file_exists "$CONSUMER_DIR/.github/allowed_signers"
 }

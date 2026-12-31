@@ -8,6 +8,26 @@ set -euo pipefail
 PAYLOAD_ROOT="${PAYLOAD_ROOT:-$(dirname "$(dirname "$(dirname "${BASH_SOURCE[0]}")")")}"
 ROOT_DIR="${ROOT_DIR:-$(pwd)}"
 
+# ─── Early Validation ─────────────────────────────────────────────────────────
+
+# Validate PAYLOAD_ROOT exists and is a directory (Bug 1-2: Critical)
+if [ ! -d "$PAYLOAD_ROOT" ]; then
+	echo "FATAL: PAYLOAD_ROOT does not exist or is not a directory: $PAYLOAD_ROOT" >&2
+	exit 1
+fi
+
+# Validate ROOT_DIR exists
+if [ ! -d "$ROOT_DIR" ]; then
+	echo "FATAL: ROOT_DIR does not exist: $ROOT_DIR" >&2
+	exit 1
+fi
+
+# Validate ROOT_DIR is writable (Bug 14: Medium)
+if [ ! -w "$ROOT_DIR" ]; then
+	echo "FATAL: ROOT_DIR is not writable: $ROOT_DIR" >&2
+	exit 1
+fi
+
 # Resolve paths
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STANDARDS_DIR="$(cd "$PAYLOAD_ROOT" && pwd)"
@@ -19,12 +39,34 @@ source "$SCRIPT_DIR/../lib/output.sh"
 
 # ─── Language Detection ───────────────────────────────────────────────────────
 
+# Parse TOML array using Python's tomllib (Bugs 1,4,6,7: High — TOML parsing was fundamentally broken)
+# Uses tomllib (Python 3.11+) which handles all TOML edge cases correctly.
+parse_toml_array() {
+	local file="$1"
+	local section="$2"
+	local key="$3"
+	# tomllib handles multi-value arrays, escaped quotes, comments, whitespace, bleed-over correctly
+	python3 -c "
+import tomllib, sys
+with open(sys.argv[1], 'rb') as f:
+    data = tomllib.load(f)
+section = sys.argv[2]
+key = sys.argv[3]
+if section in data and key in data[section]:
+    val = data[section][key]
+    if isinstance(val, list):
+        print(','.join(str(v) for v in val))
+    sys.exit(0 if val else 1)
+sys.exit(1)
+" "$file" "$section" "$key" 2>/dev/null
+}
+
 detect_languages() {
 	local lang_list=""
 
 	# Check for explicit override in standards.toml (consumer project)
 	if [ -f "$ROOT_DIR/standards.toml" ]; then
-		explicit_langs=$(grep -A10 '^\[languages\]' "$ROOT_DIR/standards.toml" 2>/dev/null | grep '"' | sed 's/.*"\([^"]*\)".*/\1/' | tr '\n' ',' | sed 's/,$//')
+		explicit_langs=$(parse_toml_array "$ROOT_DIR/standards.toml" "languages" "languages") || true
 		if [ -n "$explicit_langs" ]; then
 			echo "$explicit_langs"
 			return
@@ -66,11 +108,12 @@ detect_languages() {
 MANIFEST=()
 
 add_manifest() {
-	MANIFEST+=("$1|$2|$3${4:+|$4}")
+	local rel_path="$1" origin="$2" lang="$3" origin_type="${4:-}" dest_path="${5:-}"
+	MANIFEST+=("$rel_path|$origin|$lang|$origin_type|$dest_path")
 }
 
 # Config files (language-filtered)
-add_manifest "dependency-cruiser.config.js" "config" "js"
+add_manifest "configs/ts/dependency-cruiser.js" "config" "js" "" "dependency-cruiser.config.js"
 add_manifest "standards.toml" "config" ""
 
 # GitHub CI workflows and config
@@ -80,14 +123,14 @@ add_manifest ".github/pull_request_template.md" "ci" ""
 add_manifest ".github/allowed_signers" "ci" ""
 add_manifest ".github/dependabot.yml" "ci" ""
 
-# Skills (always distributed)
-add_manifest ".agents/skills/incident-postmortem/SKILL.md" "skills" ""
-add_manifest ".agents/skills/pr-author/SKILL.md" "skills" ""
-add_manifest ".agents/skills/runtime-triage/SKILL.md" "skills" ""
-add_manifest ".agents/skills/spec-to-slices/SKILL.md" "skills" ""
-add_manifest ".agents/skills/adr-author/SKILL.md" "skills" ""
-add_manifest ".agents/skills/diff-audit/SKILL.md" "skills" ""
-add_manifest ".agents/skills/perf-bisect/SKILL.md" "skills" ""
+# Skills (always distributed; origin_type empty, dest_path in field 5)
+add_manifest "skills/incident-postmortem/SKILL.md" "skills" "" "" ".agents/skills/incident-postmortem/SKILL.md"
+add_manifest "skills/pr-author/SKILL.md" "skills" "" "" ".agents/skills/pr-author/SKILL.md"
+add_manifest "skills/runtime-triage/SKILL.md" "skills" "" "" ".agents/skills/runtime-triage/SKILL.md"
+add_manifest "skills/spec-to-slices/SKILL.md" "skills" "" "" ".agents/skills/spec-to-slices/SKILL.md"
+add_manifest "skills/adr-author/SKILL.md" "skills" "" "" ".agents/skills/adr-author/SKILL.md"
+add_manifest "skills/diff-audit/SKILL.md" "skills" "" "" ".agents/skills/diff-audit/SKILL.md"
+add_manifest "skills/perf-bisect/SKILL.md" "skills" "" "" ".agents/skills/perf-bisect/SKILL.md"
 
 # Root-level items (from parent repo)
 add_manifest "AGENTS.md" "root" "" "parent"
@@ -117,14 +160,16 @@ echo "  LANGUAGES=$LANGUAGES"
 
 # Process manifest
 for entry in "${MANIFEST[@]}"; do
-	IFS='|' read -r rel_path origin lang origin_type <<<"$entry"
+	IFS='|' read -r rel_path origin lang origin_type dest_path <<<"$entry"
 
 	# Skip config files that don't match detected languages
 	if [ "$origin" = "config" ] && [ -n "$lang" ]; then
 		local_found=false
 		IFS=',' read -ra lang_arr <<<"$LANGUAGES"
 		for detected_lang in "${lang_arr[@]}"; do
-			if [ "$detected_lang" = "$lang" ]; then
+			# "ts" and "typescript" both match "js" configs
+			if [ "$detected_lang" = "$lang" ] ||
+				{ [ "$lang" = "js" ] && { [ "$detected_lang" = "ts" ] || [ "$detected_lang" = "typescript" ]; }; }; then
 				local_found=true
 				break
 			fi
@@ -142,8 +187,8 @@ for entry in "${MANIFEST[@]}"; do
 		src_file="$STANDARDS_DIR/$rel_path"
 	fi
 
-	# Determine destination path
-	dest_file="$ROOT_DIR/$rel_path"
+	# Determine destination path (field 5 = dest override, defaults to rel_path)
+	dest_file="$ROOT_DIR/${dest_path:-$rel_path}"
 
 	# Handle directory creation for nested paths
 	dest_dir="$(dirname "$dest_file")"
@@ -160,7 +205,10 @@ for entry in "${MANIFEST[@]}"; do
 
 	# Copy file
 	if [ -f "$src_file" ]; then
-		cp "$src_file" "$dest_file"
+		if ! cp "$src_file" "$dest_file"; then
+			echo "FATAL: failed to copy $src_file -> $dest_file" >&2
+			exit 1
+		fi
 		echo "  [copy] $rel_path"
 	else
 		echo "  [warn] $rel_path (source not found at $src_file)" >&2
@@ -177,7 +225,19 @@ gitignore_entries=(
 
 if [ -f "$gitignore" ]; then
 	for entry in "${gitignore_entries[@]}"; do
+		# Only check if it's a regular file (Bug 16: Medium — grep on directory)
+		if [ ! -f "$gitignore" ]; then
+			echo "FATAL: .gitignore is not a regular file: $gitignore" >&2
+			exit 1
+		fi
 		if ! grep -qF "$entry" "$gitignore" 2>/dev/null; then
+			# Ensure file ends with newline before appending (Bug 8: High — trailing newline)
+			if [ -s "$gitignore" ]; then
+				last_char=$(tail -c 1 "$gitignore" | xxd -p)
+				if [ "$last_char" != "0a" ] && [ -n "$last_char" ]; then
+					echo "" >>"$gitignore"
+				fi
+			fi
 			echo "$entry" >>"$gitignore"
 			echo "  [gitignore] added $entry"
 		fi
