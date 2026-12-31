@@ -14,7 +14,7 @@ assert_file_exists() {
 }
 
 assert_contains() {
-	echo "$1" | rg -qF -- "$2" || {
+	echo "$1" | grep -qF -- "$2" || {
 		echo "FAIL: '$2' not found in: $1" >&2; return 1
 	}
 }
@@ -161,8 +161,8 @@ TOML
 	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
 	local content
 	content=$(cat "$CONSUMER_DIR/.gitignore")
-	rg -qxF -- ".standards/" "$CONSUMER_DIR/.gitignore"
-	rg -qxF -- ".node_modules/" "$CONSUMER_DIR/.gitignore"
+	grep -qxF -- ".standards/" "$CONSUMER_DIR/.gitignore"
+	grep -qxF -- ".node_modules/" "$CONSUMER_DIR/.gitignore"
 }
 
 @test "vendor is idempotent - second run skips all files" {

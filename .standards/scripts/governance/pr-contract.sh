@@ -73,7 +73,7 @@ BRANCH="${BRANCH_OVERRIDE:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo
 
 TITLE_TRIMMED=$(echo "$TITLE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
-if ! printf '%s\n' "$TITLE_TRIMMED" | rg -qP '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_./-]*\))?!?: .+$'; then
+if ! printf '%s\n' "$TITLE_TRIMMED" | rg -q '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_./-]*\))?!?: .+$'; then
 	echo "FAIL: PR title does not match Conventional Commits pattern."
 	echo "Expected: <type>(<scope>): <summary>"
 	echo "Got:      $TITLE_TRIMMED"
@@ -89,14 +89,14 @@ if [ -n "$BRANCH_TYPE_PREFIX" ] && [ "$BRANCH_TYPE_PREFIX" != "adr" ]; then
 	*) expected_type="$BRANCH_TYPE_PREFIX" ;;
 	esac
 	[ -n "$TITLE_TYPE_OVERRIDE" ] && expected_type="$TITLE_TYPE_OVERRIDE"
-	if ! printf '%s\n' "$TITLE_TRIMMED" | rg -qP "^${expected_type}"; then
+	if ! printf '%s\n' "$TITLE_TRIMMED" | rg -q "^${expected_type}"; then
 		echo "FAIL: PR title type '$BRANCH_TYPE_PREFIX' does not match branch type."
 		exit 1
 	fi
 fi
 
 if printf '%s\n' "$BRANCH" | rg -q "^adr/"; then
-	if ! printf '%s\n' "$TITLE_TRIMMED" | rg -qP '^docs\(adr\): .+$'; then
+	if ! printf '%s\n' "$TITLE_TRIMMED" | rg -q '^docs\(adr\): .+$'; then
 		echo "FAIL: adr/* branch must use 'docs(adr): <summary>' title format."
 		exit 1
 	fi
@@ -118,44 +118,44 @@ echo "  Template headings: OK"
 
 # Required body sections
 
-if ! printf '%s\n' "$BODY" | rg -qP '^Ref:\s*.+$'; then
+if ! printf '%s\n' "$BODY" | rg -q '^Ref:[[:space:]]*.+$'; then
 	echo "FAIL: Missing 'Ref:' section in PR body (required)."
 	exit 1
 fi
 
-if ! printf '%s\n' "$BODY" | rg -qP '^ADR:\s*.+$' &&
-	! printf '%s\n' "$BODY" | rg -qP '^No-ADR:\s+.+$'; then
+if ! printf '%s\n' "$BODY" | rg -q '^ADR:[[:space:]]*.+$' &&
+	! printf '%s\n' "$BODY" | rg -q '^No-ADR:[[:space:]]+.+$'; then
 	echo "FAIL: Missing 'ADR:' or 'No-ADR:' section in PR body (required)."
 	exit 1
 fi
 
-if ! printf '%s\n' "$BODY" | rg -qP '^Flags:\s*.+$'; then
+if ! printf '%s\n' "$BODY" | rg -q '^Flags:[[:space:]]*.+$'; then
 	echo "FAIL: Missing 'Flags:' section in PR body (required)."
 	exit 1
 fi
 
-if ! printf '%s\n' "$BODY" | rg -qP '^Rollback:\s*.+$'; then
+if ! printf '%s\n' "$BODY" | rg -q '^Rollback:[[:space:]]*.+$'; then
 	echo "FAIL: Missing 'Rollback:' section in PR body (required)."
 	exit 1
 fi
 
-if ! printf '%s\n' "$BODY" | rg -qP '^Migration/data:\s*.+$'; then
+if ! printf '%s\n' "$BODY" | rg -q '^Migration/data:[[:space:]]*.+$'; then
 	echo "FAIL: Missing 'Migration/data:' section in PR body (required)."
 	exit 1
 fi
 
-if ! printf '%s\n' "$BODY" | rg -qP '^Review focus:.+$'; then
+if ! printf '%s\n' "$BODY" | rg -q '^Review focus:.+$'; then
 	echo "FAIL: Missing 'Review focus:' section in PR body (required)."
 	exit 1
 fi
 
-if ! printf '%s\n' "$BODY" | rg -qP '<!-- pr-contract:evidence:start -->' ||
-	! printf '%s\n' "$BODY" | rg -qP '<!-- pr-contract:evidence:end -->'; then
+if ! printf '%s\n' "$BODY" | rg -q '<!-- pr-contract:evidence:start -->' ||
+	! printf '%s\n' "$BODY" | rg -q '<!-- pr-contract:evidence:end -->'; then
 	echo "FAIL: Missing pre-pr evidence block markers in PR body."
 	exit 1
 fi
 
-if ! printf '%s\n' "$BODY" | rg -qP '^Conditional checks:.+$'; then
+if ! printf '%s\n' "$BODY" | rg -q '^Conditional checks:.+$'; then
 	echo "FAIL: Missing 'Conditional checks:' section in PR body (required)."
 	exit 1
 fi

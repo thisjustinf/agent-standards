@@ -38,8 +38,8 @@ fi
 
 # Read key policy settings
 
-FORBIDDEN_SEGMENTS=$(rg -i '^forbidden_segments\s*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " []\"'" || echo "")
-FAN_IN_LIMIT=$(rg -i '^fan_in_limit\s*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " \"'" || echo "8")
+FORBIDDEN_SEGMENTS=$(rg -i '^forbidden_segments[[:space:]]*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " []\"'" || echo "")
+FAN_IN_LIMIT=$(rg -i '^fan_in_limit[[:space:]]*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " \"'" || echo "8")
 
 echo "Forbidden segments: $FORBIDDEN_SEGMENTS"
 echo "Fan-in limit: $FAN_IN_LIMIT"

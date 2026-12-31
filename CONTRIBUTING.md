@@ -50,6 +50,8 @@ for the full consumption pattern.
 `mise run test` executes `tests/scripts/**/*.bats` when present, as well as
 consumer smoke and supported language suites. BATS is pinned in the repository's
 `mise.toml`; failures and projects with no discovered test suite fail the task.
+Shell checks prefer `rg` and `fd`, and fall back to `grep` and `find` when those
+tools are unavailable.
 
 ### Commit Convention
 
