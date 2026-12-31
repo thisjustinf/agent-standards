@@ -5,9 +5,28 @@ SCRIPT_DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 TEST_SH="$REPO_ROOT/.standards/scripts/core/test.sh"
+TEST_FIXTURE=""
 
 setup() {
 	cd "$REPO_ROOT"
+}
+
+teardown() {
+	if [ -n "$TEST_FIXTURE" ]; then
+		rm -rf "$TEST_FIXTURE"
+	fi
+}
+
+make_test_fixture() {
+	TEST_FIXTURE="$(mktemp -d)"
+	mkdir -p "$TEST_FIXTURE/tests/scripts" "$TEST_FIXTURE/bin"
+	git -C "$TEST_FIXTURE" init -q
+	cat >"$TEST_FIXTURE/bin/bats" <<'BATS'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$BATS_ARGS_FILE"
+exit "${BATS_EXIT_CODE:-0}"
+BATS
+	chmod +x "$TEST_FIXTURE/bin/bats"
 }
 
 # --- test.sh ---
@@ -56,9 +75,42 @@ setup() {
 	[ "$status" -eq 0 ]
 }
 
-@test "test.sh: handles no-runner fallback" {
-	run bash -c "grep -q 'no-runner' '$TEST_SH'"
+@test "test.sh: runs shell tests recursively with BATS" {
+	make_test_fixture
+	run env \
+		GIT_DIR="$TEST_FIXTURE/.git" \
+		GIT_WORK_TREE="$TEST_FIXTURE" \
+		PATH="$TEST_FIXTURE/bin:$PATH" \
+		BATS_ARGS_FILE="$TEST_FIXTURE/bats-args" \
+		bash "$TEST_SH"
 	[ "$status" -eq 0 ]
+	[[ "$output" == *"BATS: PASSED"* ]]
+	[ "$(sed -n '1p' "$TEST_FIXTURE/bats-args")" = "--recursive" ]
+	[ "$(sed -n '2p' "$TEST_FIXTURE/bats-args")" = "$TEST_FIXTURE/tests/scripts" ]
+}
+
+@test "test.sh: fails when BATS reports a shell regression failure" {
+	make_test_fixture
+	run env \
+		GIT_DIR="$TEST_FIXTURE/.git" \
+		GIT_WORK_TREE="$TEST_FIXTURE" \
+		PATH="$TEST_FIXTURE/bin:$PATH" \
+		BATS_ARGS_FILE="$TEST_FIXTURE/bats-args" \
+		BATS_EXIT_CODE=1 \
+		bash "$TEST_SH"
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"BATS tests failed"* ]]
+}
+
+@test "test.sh: fails when no test suite is discovered" {
+	TEST_FIXTURE="$(mktemp -d)"
+	git -C "$TEST_FIXTURE" init -q
+	run env \
+		GIT_DIR="$TEST_FIXTURE/.git" \
+		GIT_WORK_TREE="$TEST_FIXTURE" \
+		bash "$TEST_SH"
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"no test suite found"* ]]
 }
 
 @test "test.sh: uses mktemp for test output capture" {

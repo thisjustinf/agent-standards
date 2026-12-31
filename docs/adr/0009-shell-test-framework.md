@@ -53,11 +53,10 @@ We need a lightweight, dependency-free test framework for shell scripts that:
 
 ## Migration Checklist
 
-- [ ] Add BATS to `mise.toml`
-- [ ] Create `tests/scripts/governance/pr-contract.bats`
-- [ ] Document BATS usage in AGENTS.md or CONTRIBUTING.md
-- [ ] Add a `test:scripts` mise task or verify that `mise run test`
-      covers shell tests
+- [x] Add BATS to `mise.toml`
+- [x] Create `tests/scripts/governance/pr-contract.bats`
+- [x] Document BATS usage in AGENTS.md and CONTRIBUTING.md
+- [x] Integrate `tests/scripts/` into `mise run test`
 
 **Supersedes**: none
 **Superseded by**: none

@@ -40,12 +40,16 @@ for the full consumption pattern.
 | Task        | Command                | When                      |
 | ----------- | ---------------------- | ------------------------- |
 | verify      | `mise run verify`      | Always (format/lint/type) |
-| test        | `mise run test`        | Via pre-pr on PRs         |
+| test        | `mise run test`        | BATS, smoke, and language suites |
 | arch        | `mise run arch`        | Via pre-pr on PRs         |
 | guard       | `mise run guard`       | Via pre-pr on PRs         |
 | docs        | `mise run docs`        | Via pre-pr on PRs         |
 | pre-pr      | `mise run pre-pr`      | Before PR merge           |
 | agent-guard | `mise run agent-guard` | Always                    |
+
+`mise run test` executes `tests/scripts/**/*.bats` when present, as well as
+consumer smoke and supported language suites. BATS is pinned in the repository's
+`mise.toml`; failures and projects with no discovered test suite fail the task.
 
 ### Commit Convention
 

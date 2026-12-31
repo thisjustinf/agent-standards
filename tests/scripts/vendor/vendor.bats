@@ -161,8 +161,8 @@ TOML
 	PAYLOAD_ROOT="$PAYLOAD_ROOT" bash "$PAYLOAD_ROOT/scripts/vendor/vendor.sh" >/dev/null 2>&1
 	local content
 	content=$(cat "$CONSUMER_DIR/.gitignore")
-	assert_contains "$content" ".standards/"
-	assert_contains "$content" ".node_modules/"
+	rg -qxF -- ".standards/" "$CONSUMER_DIR/.gitignore"
+	rg -qxF -- ".node_modules/" "$CONSUMER_DIR/.gitignore"
 }
 
 @test "vendor is idempotent - second run skips all files" {

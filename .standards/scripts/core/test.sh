@@ -19,6 +19,22 @@ require_tool rg "test detects test runners with ripgrep"
 
 echo "=== test: shuffled unit/property tests ==="
 
+if [ -d "$ROOT_DIR/tests/scripts" ]; then
+	require_tool bats "test runs shell regression tests with BATS"
+	echo "-> Running shell tests with BATS..."
+	test_out=$(mktemp)
+	if bats --recursive "$ROOT_DIR/tests/scripts" >"$test_out" 2>&1; then
+		cat "$test_out"
+		rm -f "$test_out"
+		echo "BATS: PASSED"
+	else
+		echo "BATS tests failed"
+		show_trimmed_file "$test_out"
+		rm -f "$test_out"
+		exit 1
+	fi
+fi
+
 if [ -f "$ROOT_DIR/tests/consumer-smoke.sh" ]; then
 	echo "-> Running consumer smoke test (tests/consumer-smoke.sh)..."
 	consumer_out=$(mktemp)
@@ -81,8 +97,11 @@ elif [ -f "$ROOT_DIR/Cargo.toml" ] && command -v cargo &>/dev/null; then
 	rm -f "$test_out"
 
 else
-	echo "! No recognized test runner (pytest/jest/cargo) found; test task is a no-op in v1"
-	echo "TEST_SEED=no-runner"
+	if [ ! -d "$ROOT_DIR/tests/scripts" ] && [ ! -f "$ROOT_DIR/tests/consumer-smoke.sh" ]; then
+		echo "FATAL: no test suite found (expected tests/scripts, tests/consumer-smoke.sh, or a supported language test project)"
+		exit 1
+	fi
+	echo "! No recognized language-specific test runner (pytest/jest/cargo) found"
 fi
 
 echo "=== test: complete ==="

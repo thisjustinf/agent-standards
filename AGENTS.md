@@ -30,8 +30,8 @@ Full-Stack AI.
 
 - `mise run verify` runs fast static checks only (format/lint/type, arch, guard,
   docs).
-- `mise run test` runs shuffled unit/property tests; seed printed for
-  reproducibility.
+- `mise run test` runs shell regression tests (BATS), consumer smoke tests, and
+  detected language unit/property tests; it fails if no test suite is found.
 - `mise run guard` runs anti-pattern/secret-PII scans; suppression directives
   require ADR exception.
 - `mise run arch` runs architecture policy checks.
