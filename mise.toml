@@ -16,6 +16,7 @@ repo-audit = "bash scripts/governance/repo-audit.sh"
 test = "bash scripts/core/test.sh"
 agent-guard = "bash scripts/core/agent-guard.sh"
 skills = "bash scripts/skills/skills.sh"
+vendor = "bash scripts/vendor/vendor.sh"
 
 
 [tools]
