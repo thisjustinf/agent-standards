@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Repository workflow and pull-request delivery.
 
 ## Context
@@ -27,7 +28,9 @@ pattern `<type>/<slice-or-adr>-<short-slug>`.
 **Related**: `AGENTS.md` section on workflow, `REVIEW.md` merge lifecycle
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

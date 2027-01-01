@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Consumer bootstrap, project discovery, language gates, architecture adapters,
 receipts, and ADR validation for repositories using the `.standards/` payload.
 
@@ -39,7 +40,9 @@ files and report only verifiable evidence.
   explicit rather than guessed. Universal fan-in enforcement is still absent.
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

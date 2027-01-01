@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Policy checks, exceptions, and enforcement behavior.
 
 ## Context
@@ -28,7 +29,9 @@ only via ADR exceptions.
 `standards-selftest`
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

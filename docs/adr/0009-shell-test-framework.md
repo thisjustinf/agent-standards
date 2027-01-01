@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Shell regression test framework and CI invocation.
 
 ## Context
@@ -62,9 +63,11 @@ We need a lightweight, dependency-free test framework for shell scripts that:
 - [x] Integrate `tests/scripts/` into `mise run test`
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none
 
 **Related**: ADR 0007 (release tooling), ADR 0004 (fail-closed no weakening)

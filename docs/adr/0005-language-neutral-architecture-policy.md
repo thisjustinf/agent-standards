@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Architecture policy and language-specific adapters.
 
 ## Context
@@ -33,7 +34,9 @@ across stacks.
 configs in `.standards/configs/`
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

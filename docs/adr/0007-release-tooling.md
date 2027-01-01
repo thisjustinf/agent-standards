@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Release automation, versioning, and generated changelog.
 
 ## Context
@@ -96,7 +97,9 @@ driven by the `googleapis/release-please-action` GitHub Action.
 `REVIEW.md` merge lifecycle
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

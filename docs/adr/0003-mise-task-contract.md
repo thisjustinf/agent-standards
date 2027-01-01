@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Root mise tasks and their script entrypoints.
 
 ## Context
@@ -31,7 +32,9 @@ Local and CI execution must be identical.
 **Related**: `mise.toml`, `scripts/`, `.github/workflows/verify.yml`
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

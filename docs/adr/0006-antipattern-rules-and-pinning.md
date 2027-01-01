@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Anti-pattern guards, tool pins, and exception policy.
 
 ## Context
@@ -32,7 +33,9 @@ and reproducible.
 `pr-contract`, `scripts/core/agent-guard.sh`
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

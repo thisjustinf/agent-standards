@@ -3,6 +3,7 @@
 ## Status: Accepted
 
 ## Scope
+
 Standards payload distribution and consumer repository setup.
 
 ## Context
@@ -34,7 +35,9 @@ inherited via `.standards/` submodule or pinned sync.
 `scripts/bootstrap/bootstrap.sh`
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none

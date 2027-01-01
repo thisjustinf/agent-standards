@@ -3,6 +3,7 @@
 ## Status: Proposed
 
 ## Scope
+
 Standards payload contents, skill metadata, and internal evaluations.
 
 ## Context
@@ -86,9 +87,11 @@ tags: [tag1, tag2]
 - [x] Push and merge
 
 ## Supersedes
+
 none
 
 ## Superseded by
+
 none
 
 **Related**: ADR 0002 (standards payload and pinning), ADR 0005
