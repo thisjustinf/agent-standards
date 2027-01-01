@@ -11,6 +11,17 @@ fi
 
 echo "-> Checking ADR numbering, required fields, and reciprocal supersession..."
 expected_number=1
+
+adr_section_value() {
+	local adr="$1"
+	local heading="$2"
+	awk -v heading="$heading" '
+		$0 == heading { in_section=1; next }
+		in_section && /^## / { exit }
+		in_section && NF { sub(/^[[:space:]]+/, ""); print; exit }
+	' "$adr"
+}
+
 while IFS= read -r adr; do
 	stem="$(basename "$adr" .md)"
 	[ "$stem" = "0000-template" ] && continue
@@ -32,27 +43,27 @@ while IFS= read -r adr; do
 		fi
 	done
 
-	target="$(awk '/^## Supersedes$/{getline; sub(/^[[:space:]]+/, ""); print; exit}' "$adr")"
+	target="$(adr_section_value "$adr" "## Supersedes")"
 	if [ -n "$target" ] && [ "$target" != "none" ]; then
 		target_path="$ADR_DIR/${target}.md"
 		if [ ! -f "$target_path" ]; then
 			echo "FATAL: $stem supersedes unknown ADR $target"
 			exit 1
 		fi
-		if ! awk -v expected="$stem" '/^## Superseded by$/{getline; if ($0 == expected) found=1} END{exit !found}' "$target_path"; then
+		if [ "$(adr_section_value "$target_path" "## Superseded by")" != "$stem" ]; then
 			echo "FATAL: $target must reciprocally list $stem under 'Superseded by'"
 			exit 1
 		fi
 	fi
 
-	target="$(awk '/^## Superseded by$/{getline; sub(/^[[:space:]]+/, ""); print; exit}' "$adr")"
+	target="$(adr_section_value "$adr" "## Superseded by")"
 	if [ -n "$target" ] && [ "$target" != "none" ]; then
 		target_path="$ADR_DIR/${target}.md"
 		if [ ! -f "$target_path" ]; then
 			echo "FATAL: $stem is superseded by unknown ADR $target"
 			exit 1
 		fi
-		if ! awk -v expected="$stem" '/^## Supersedes$/{getline; if ($0 == expected) found=1} END{exit !found}' "$target_path"; then
+		if [ "$(adr_section_value "$target_path" "## Supersedes")" != "$stem" ]; then
 			echo "FATAL: $target must reciprocally list $stem under 'Supersedes'"
 			exit 1
 		fi

@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 TEST_SH="$REPO_ROOT/.standards/scripts/core/test.sh"
+PROJECTS_SH="$REPO_ROOT/.standards/scripts/lib/projects.sh"
 TEST_FIXTURE=""
 
 setup() {
@@ -63,6 +64,29 @@ BATS
 @test "test.sh: runs configured JavaScript test scripts with the detected package manager" {
 	run bash -c "grep -q 'node_package_manager' '$TEST_SH' && grep -q 'run test' '$TEST_SH'"
 	[ "$status" -eq 0 ]
+}
+
+@test "project discovery handles paths with spaces without requiring sort -z" {
+	TEST_FIXTURE="$(mktemp -d)"
+	mkdir -p "$TEST_FIXTURE/bin" "$TEST_FIXTURE/project with spaces"
+	printf '{}\n' >"$TEST_FIXTURE/project with spaces/package.json"
+	cat >"$TEST_FIXTURE/bin/sort" <<'SORT'
+#!/usr/bin/env bash
+echo "unexpected sort invocation" >&2
+exit 127
+SORT
+	chmod +x "$TEST_FIXTURE/bin/sort"
+
+	run env \
+		PATH="$TEST_FIXTURE/bin:$PATH" \
+		bash -c '
+			source "$1"
+			while IFS= read -r -d "" file; do
+				printf "%s\n" "$file"
+			done < <(find_project_files "$2" package.json)
+		' _ "$PROJECTS_SH" "$TEST_FIXTURE"
+	[ "$status" -eq 0 ]
+	[ "$output" = "$TEST_FIXTURE/project with spaces/package.json" ]
 }
 
 @test "test.sh: discovers and runs nested Go and pnpm workspace tests" {

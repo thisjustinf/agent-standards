@@ -40,9 +40,11 @@ Test decision.
 Test consequences.
 
 ## Supersedes
+
 $supersedes
 
 ## Superseded by
+
 $superseded_by
 EOF
 }
@@ -89,4 +91,12 @@ ADR
 	run env GIT_DIR="$FIXTURE/.git" GIT_WORK_TREE="$FIXTURE" bash "$ADR_CHECK_SH"
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"must reciprocally list 0002-second"* ]]
+}
+
+@test "adr-check rejects an unknown supersession target after a blank line" {
+	write_adr "$FIXTURE/docs/adr/0001-first.md" "0001-first" 0099-missing none
+
+	run env GIT_DIR="$FIXTURE/.git" GIT_WORK_TREE="$FIXTURE" bash "$ADR_CHECK_SH"
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"supersedes unknown ADR 0099-missing"* ]]
 }

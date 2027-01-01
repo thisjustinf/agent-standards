@@ -17,8 +17,7 @@ find_project_files() {
 		-name deps -o \
 		-name _build \
 		\) -prune \) -o \
-		\( -type f -name "$name" -print0 \) |
-		sort -zu
+		\( -type f -name "$name" -print0 \)
 }
 
 has_node_test_script() {
