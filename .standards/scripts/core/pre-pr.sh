@@ -50,9 +50,12 @@ for v in $VALID_TYPES; do
 	fi
 done
 
-if [ "$IS_VALID" = "false" ]; then
+if [ "$IS_VALID" = "false" ] && [ "$BRANCH" != "release-please--branches--main" ]; then
 	echo "FATAL: Branch type '$TYPE_PREFIX' not in valid types: $VALID_TYPES"
 	exit 1
+fi
+if [ "$BRANCH" = "release-please--branches--main" ]; then
+	echo "  Recognized generated Release Please branch."
 fi
 
 # Not on main

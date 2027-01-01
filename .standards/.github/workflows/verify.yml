@@ -39,6 +39,8 @@ jobs:
   pr-contract:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
+    env:
+      IS_RELEASE_PLEASE_PR: "${{ github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'release-please--branches--main' && contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,8 +50,18 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@v2
 
+      - name: Skip human PR contract for Release Please
+        if: env.IS_RELEASE_PLEASE_PR == 'true'
+        run: echo "Authenticated Release Please PR; pre-pr and repo-audit still apply."
+
       - name: Run pr-contract
-        run: mise run pr-contract --title "${{ github.event.pull_request.title }}" --body-file .github/pull_request_template.md
+        if: env.IS_RELEASE_PLEASE_PR != 'true'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "${PR_BODY}" > /tmp/pr-body.md
+          mise run pr-contract -- --title "${PR_TITLE}" --body-file /tmp/pr-body.md
 
   repo-audit:
     runs-on: ubuntu-latest

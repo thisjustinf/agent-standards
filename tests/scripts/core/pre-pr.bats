@@ -34,6 +34,11 @@ setup() {
 	[ "$status" -eq 0 ]
 }
 
+@test "pre-pr.sh: recognizes generated Release Please branch" {
+	run bash -c "grep -Fq 'release-please--branches--main' '$PRE_PR_SH'"
+	[ "$status" -eq 0 ]
+}
+
 @test "pre-pr.sh: rejects PRs from main" {
 	run bash -c "grep -q 'Cannot PR from main' '$PRE_PR_SH'"
 	[ "$status" -eq 0 ]
