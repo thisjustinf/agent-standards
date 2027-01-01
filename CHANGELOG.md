@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file. Releases ar
 automated via [release-please](https://github.com/googleapis/release-please)
 driven by [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [0.3.0](https://github.com/thisjustinf/agent-standards/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+
+### Features
+
+* **standards:** support polyglot consumer gates ([#21](https://github.com/thisjustinf/agent-standards/issues/21)) ([750d8bc](https://github.com/thisjustinf/agent-standards/commit/750d8bcd2d1acd8bbf0bd4102ab9bd13bfc4adc986f6549fc774c0adfbd330e3))
+
 ## [0.2.0](https://github.com/thisjustinf/agent-standards/compare/v0.1.8...v0.2.0) (2027-01-01)
 
 
