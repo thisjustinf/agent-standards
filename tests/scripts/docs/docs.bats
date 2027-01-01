@@ -39,6 +39,13 @@ setup() {
 	[ "$status" -eq 0 ]
 }
 
+@test "docs.sh: exempts generated CHANGELOG from oxfmt" {
+	run grep -Fq 'Excluding generated CHANGELOG.md from oxfmt' "$DOCS_SH"
+	[ "$status" -eq 0 ]
+	run grep -Fq 'markdownlint-cli2 "${lint_args[@]}" "${md_files[@]}"' "$DOCS_SH"
+	[ "$status" -eq 0 ]
+}
+
 @test "docs.sh: checks for markdownlint-cli2" {
 	run bash -c "grep -q 'markdownlint-cli2' '$DOCS_SH'"
 	[ "$status" -eq 0 ]
