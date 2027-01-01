@@ -297,6 +297,10 @@ Key details:
 - Uses token-authenticated `git clone --no-checkout` instead of
   `actions/checkout` in workflows to support SHA-256 object-format repos,
   including private repositories.
+- Release Please PRs are recognized only for the GitHub Actions bot on the
+  generated main-release branch with the `autorelease: pending` label. They
+  still run `pre-pr` and `repo-audit`; only the human PR-body contract is
+  skipped.
 - Installs mise via the official `mise.run` installer.
 - `pr-contract` reads the PR title and body from environment variables
   (`PR_TITLE`, `PR_BODY`) and validates against the template schema.
