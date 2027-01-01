@@ -55,7 +55,7 @@ fi
 
 while IFS= read -r -d '' manifest; do
 	project_dir="$(dirname "$manifest")"
-	if [ -d "$project_dir/tests" ] || find "$project_dir" -maxdepth 2 -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit | grep -q .; then
+	if [ -d "$project_dir/tests" ] || IFS= read -r -d '' _ < <(find "$project_dir" -maxdepth 2 -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print0 -quit); then
 		require_tool python "test runs detected Python suites with pytest"
 		suite_count=$((suite_count + 1))
 		echo "-> Running Python tests in ${project_dir#"$ROOT_DIR"/}..."
