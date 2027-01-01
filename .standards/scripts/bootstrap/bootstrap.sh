@@ -31,6 +31,7 @@ if [ "$STANDARDS_DIR" != "$PAYLOAD_ROOT" ] && [ ! -d "$STANDARDS_DIR" ]; then
 		cp -a "$PAYLOAD_ROOT"/. "$STANDARDS_DIR"/
 	fi
 fi
+STANDARDS_DIR="$(cd "$STANDARDS_DIR" && pwd)"
 
 for f in task-pins.toml standards.toml arch/policy.toml; do
 	if [ ! -f "$STANDARDS_DIR/$f" ]; then
@@ -38,6 +39,12 @@ for f in task-pins.toml standards.toml arch/policy.toml; do
 		exit 1
 	fi
 done
+
+if [ -d "$STANDARDS_DIR/skills" ]; then
+	mkdir -p "$ROOT_DIR/.agents/skills"
+	cp -an "$STANDARDS_DIR/skills/." "$ROOT_DIR/.agents/skills/"
+	echo "  foundation skills installed without replacing consumer skills"
+fi
 
 if command -v mise &>/dev/null && [ -f "$ROOT_DIR/mise.toml" ]; then
 	echo "Installing pinned tools (mise install)..."

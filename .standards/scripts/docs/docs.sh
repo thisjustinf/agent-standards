@@ -149,28 +149,7 @@ for task in bootstrap verify verify-int arch guard docs diag up down pre-pr stan
 done
 echo "All referenced mise tasks exist."
 
-# ADR Supersedes/Superseded-by bidirectional link check
-
-echo "-> Checking ADR supersession links..."
-ADR_DIR="$ROOT_DIR/docs/adr"
-if [ ! -d "$ADR_DIR" ]; then
-	ADR_DIR="${STANDARDS_DIR}/docs/adr"
-fi
-if [ -d "$ADR_DIR" ]; then
-	while IFS= read -r adr; do
-		if rg -qi "supersedes" "$adr" 2>/dev/null; then
-			target=$(rg -i "supersedes" "$adr" | head -n 1 | awk '{print $2}' | tr -d "[]")
-			if [ -n "$target" ] && [ -f "$ADR_DIR/${target}.md" ]; then
-				if ! rg -qi "superseded by" "$ADR_DIR/${target}.md" 2>/dev/null; then
-					echo "! ADR ${target}.md missing 'Superseded by' link to $adr"
-					echo "  (v1: flagged, not blocking)"
-				fi
-			fi
-		fi
-	done < <(fd --type f --extension md . "$ADR_DIR" 2>/dev/null | sort)
-	echo "ADR supersession checks complete."
-else
-	echo "! No docs/adr/ directory found"
-fi
+# ADR numbering, required fields, and reciprocal supersession references.
+bash "$PAYLOAD_ROOT/scripts/docs/adr-check.sh"
 
 echo "=== docs: all checks complete ==="

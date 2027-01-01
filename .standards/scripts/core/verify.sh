@@ -16,6 +16,8 @@ if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
 fi
 # shellcheck source=/dev/null
 . "$PAYLOAD_ROOT/scripts/lib/output.sh"
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/projects.sh"
 if [ -z "${STANDARDS_DIR:-}" ]; then
 	if [ -d "$ROOT_DIR/.standards/arch" ]; then
 		STANDARDS_DIR="$ROOT_DIR/.standards"
@@ -84,47 +86,60 @@ if command -v shellcheck &>/dev/null; then
 	fi
 fi
 
-# pnpm lockfile freshness (TypeScript)
+# pnpm lockfiles can belong to nested workspace projects.
 
-if [ -f "$ROOT_DIR/package.json" ]; then
-	echo "-> pnpm lockfile freshness check"
-	if command -v pnpm &>/dev/null; then
-		PNPM_RESULT=$(pnpm install --lockfile-only --frozen-lockfile --ignore-scripts 2>&1) && pnpm_status=0 || pnpm_status=$?
-		if [ "$pnpm_status" -eq 0 ]; then
-			echo "pnpm lockfile: frozen (OK)"
-		else
-			echo "pnpm lockfile: NOT frozen — run pnpm install to update"
-			trim_text "$PNPM_RESULT"
-			exit 1
-		fi
+while IFS= read -r -d '' lockfile; do
+	lock_dir="$(dirname "$lockfile")"
+	require_tool pnpm "verify checks pnpm lockfile freshness"
+	echo "-> pnpm lockfile freshness in ${lock_dir#"$ROOT_DIR"/}"
+	PNPM_RESULT=$(cd "$lock_dir" && pnpm install --lockfile-only --frozen-lockfile --ignore-scripts 2>&1) && pnpm_status=0 || pnpm_status=$?
+	if [ "$pnpm_status" -eq 0 ]; then
+		echo "pnpm lockfile: frozen (OK)"
 	else
-		echo "! pnpm not installed; skipping lockfile freshness"
+		echo "pnpm lockfile: NOT frozen — run pnpm install to update"
+		trim_text "$PNPM_RESULT"
+		exit 1
 	fi
-fi
+done < <(find_project_files "$ROOT_DIR" pnpm-lock.yaml)
 
 # uv lockfile freshness (Python)
 
-if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/uv.lock" ]; then
-	echo "-> uv lockfile freshness check"
-	if command -v uv &>/dev/null; then
-		UV_RESULT=$(uv lock --frozen 2>&1) && uv_status=0 || uv_status=$?
-		if [ "$uv_status" -eq 0 ]; then
-			echo "uv lockfile: frozen (OK)"
-		else
-			echo "uv lockfile: NOT frozen — run uv sync --frozen to update"
-			trim_text "$UV_RESULT"
-			exit 1
-		fi
+while IFS= read -r -d '' lockfile; do
+	lock_dir="$(dirname "$lockfile")"
+	require_tool uv "verify checks uv lockfile freshness"
+	echo "-> uv lockfile freshness in ${lock_dir#"$ROOT_DIR"/}"
+	UV_RESULT=$(cd "$lock_dir" && uv lock --frozen 2>&1) && uv_status=0 || uv_status=$?
+	if [ "$uv_status" -eq 0 ]; then
+		echo "uv lockfile: frozen (OK)"
 	else
-		echo "! uv not installed; skipping lockfile freshness"
+		echo "uv lockfile: NOT frozen — run uv sync --frozen to update"
+		trim_text "$UV_RESULT"
+		exit 1
 	fi
-fi
+done < <(find_project_files "$ROOT_DIR" uv.lock)
 
 # TypeScript checks (if applicable)
 
-if [ -f "$ROOT_DIR/package.json" ] && rg -q -i '"typescript"' "$ROOT_DIR/package.json"; then
-	echo "-> tsc --noEmit"
-	TSC_RESULT=$(cd "$ROOT_DIR" && npx tsc --noEmit 2>&1) && tsc_status=0 || tsc_status=$?
+while IFS= read -r -d '' tsconfig; do
+	project_dir="$(dirname "$tsconfig")"
+	if ! command -v tsc &>/dev/null; then
+		package_manager="$(node_package_manager "$project_dir" "$ROOT_DIR")" || {
+			echo "FATAL: TypeScript project at $project_dir has no supported package-manager lockfile"
+			exit 1
+		}
+		require_tool "$package_manager" "verify type-checks TypeScript projects"
+	fi
+	echo "-> TypeScript typecheck in ${project_dir#"$ROOT_DIR"/}"
+	if command -v tsc &>/dev/null; then
+		TSC_RESULT=$(cd "$project_dir" && tsc --noEmit -p "$tsconfig" 2>&1) && tsc_status=0 || tsc_status=$?
+	else
+		case "$package_manager" in
+		pnpm) TSC_RESULT=$(cd "$project_dir" && pnpm exec tsc --noEmit -p "$tsconfig" 2>&1) && tsc_status=0 || tsc_status=$? ;;
+		yarn) TSC_RESULT=$(cd "$project_dir" && yarn tsc --noEmit -p "$tsconfig" 2>&1) && tsc_status=0 || tsc_status=$? ;;
+		bun) TSC_RESULT=$(cd "$project_dir" && bun x tsc --noEmit -p "$tsconfig" 2>&1) && tsc_status=0 || tsc_status=$? ;;
+		npm) TSC_RESULT=$(cd "$project_dir" && npm exec -- tsc --noEmit -p "$tsconfig" 2>&1) && tsc_status=0 || tsc_status=$? ;;
+		esac
+	fi
 	if [ "$tsc_status" -eq 0 ]; then
 		echo "tsc: OK"
 	else
@@ -132,14 +147,15 @@ if [ -f "$ROOT_DIR/package.json" ] && rg -q -i '"typescript"' "$ROOT_DIR/package
 		trim_text "$TSC_RESULT"
 		exit 1
 	fi
-fi
+done < <(find_project_files "$ROOT_DIR" tsconfig.json)
 
 # Python checks (if applicable)
 
-if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/requirements*.txt" ]; then
-	echo "-> ruff format/check"
+while IFS= read -r -d '' pyproject; do
+	project_dir="$(dirname "$pyproject")"
+	echo "-> ruff format/check in ${project_dir#"$ROOT_DIR"/}"
 	if command -v ruff &>/dev/null; then
-		RUFF_FORMAT_RESULT=$(cd "$ROOT_DIR" && ruff format --check 2>&1) && ruff_format_status=0 || ruff_format_status=$?
+		RUFF_FORMAT_RESULT=$(cd "$project_dir" && ruff format --check 2>&1) && ruff_format_status=0 || ruff_format_status=$?
 		if [ "$ruff_format_status" -eq 0 ]; then
 			echo "ruff format: OK"
 		else
@@ -147,7 +163,7 @@ if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/requirements*.txt" ]; th
 			trim_text "$RUFF_FORMAT_RESULT"
 			exit 1
 		fi
-		RUFF_CHECK_RESULT=$(cd "$ROOT_DIR" && ruff check 2>&1) && ruff_check_status=0 || ruff_check_status=$?
+		RUFF_CHECK_RESULT=$(cd "$project_dir" && ruff check 2>&1) && ruff_check_status=0 || ruff_check_status=$?
 		if [ "$ruff_check_status" -eq 0 ]; then
 			echo "ruff check: OK"
 		else
@@ -156,9 +172,10 @@ if [ -f "$ROOT_DIR/pyproject.toml" ] || [ -f "$ROOT_DIR/requirements*.txt" ]; th
 			exit 1
 		fi
 	else
-		echo "! ruff not installed; skipping Python checks"
+		echo "FATAL: ruff not installed but pyproject.toml present (pin it in the consumer mise.toml)"
+		exit 1
 	fi
-fi
+done < <(find_project_files "$ROOT_DIR" pyproject.toml)
 
 # Architecture checks
 

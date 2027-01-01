@@ -2,6 +2,9 @@
 
 ## Status: Accepted
 
+## Scope
+Root mise tasks and their script entrypoints.
+
 ## Context
 
 `mise` tasks are the public interface between this repository and its consumers.
@@ -26,3 +29,9 @@ Local and CI execution must be identical.
   consistently
 
 **Related**: `mise.toml`, `scripts/`, `.github/workflows/verify.yml`
+
+## Supersedes
+none
+
+## Superseded by
+none

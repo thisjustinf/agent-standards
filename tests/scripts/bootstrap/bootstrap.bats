@@ -68,3 +68,21 @@ setup() {
 	run bash -c "grep -q '! -d' '$BOOTSTRAP_SH'"
 	[ "$status" -eq 0 ]
 }
+
+@test "bootstrap.sh: installs skills without replacing consumer-owned skills" {
+	local fixture
+	fixture="$(mktemp -d)"
+	mkdir -p "$fixture/.agents/skills/adr-author"
+	printf 'consumer version\n' >"$fixture/.agents/skills/adr-author/SKILL.md"
+	git -C "$fixture" init -q
+
+	run env \
+		GIT_DIR="$fixture/.git" \
+		GIT_WORK_TREE="$fixture" \
+		STANDARDS_DIR="$REPO_ROOT/.standards" \
+		bash "$BOOTSTRAP_SH"
+	[ "$status" -eq 0 ]
+	[ "$(cat "$fixture/.agents/skills/adr-author/SKILL.md")" = "consumer version" ]
+	[ -f "$fixture/.agents/skills/spec-to-slices/SKILL.md" ]
+	rm -rf "$fixture"
+}

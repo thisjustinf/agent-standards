@@ -2,6 +2,9 @@
 
 ## Status: Accepted
 
+## Scope
+Policy checks, exceptions, and enforcement behavior.
+
 ## Context
 
 Missing tools/rules and relaxed baselines must fail closed; deviations allowed
@@ -23,3 +26,9 @@ only via ADR exceptions.
 
 **Related**: `scripts/core/verify.sh`, `scripts/core/guard.sh`, `pr-contract`,
 `standards-selftest`
+
+## Supersedes
+none
+
+## Superseded by
+none

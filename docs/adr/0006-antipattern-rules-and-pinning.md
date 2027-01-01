@@ -2,6 +2,9 @@
 
 ## Status: Accepted
 
+## Scope
+Anti-pattern guards, tool pins, and exception policy.
+
 ## Context
 
 Semgrep rules, escape-hatch bans, and exact tool pins make guardrails reviewable
@@ -27,3 +30,9 @@ and reproducible.
 
 **Related**: `scripts/core/guard.sh`, `.standards/arch/policy.toml`,
 `pr-contract`, `scripts/core/agent-guard.sh`
+
+## Supersedes
+none
+
+## Superseded by
+none

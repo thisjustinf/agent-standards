@@ -1,17 +1,24 @@
 # ADR Template
 
-**Status**: Proposed | Accepted | Deprecated | Superseded
+## Status
+Proposed | Accepted | Deprecated | Superseded
 
-**Context**: `$(git log -1 --pretty=%s)`
+## Scope
+Bounded contexts, systems, and repositories affected.
 
-**Decision**: `$(git log -1 --pretty=%b)`
+## Context
+Problem, constraints, and forces.
 
-**Consequences**:
+## Decision
+Decision and rationale.
+
+## Consequences
 
 - Good: ...
 - Bad: ...
 
-**Supersedes**: `-(previous-adr)-` **Superseded by**: `+(new-adr)-`
+## Supersedes
+none
 
-_Frontmatter fields are filled in by `adr-author` skill. The `git log`
-placeholders are replaced when the ADR is scaffolded._
+## Superseded by
+none

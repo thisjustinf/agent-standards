@@ -27,9 +27,9 @@ git submodule update --remote .standards
 
 ```bash
 curl -sL \
-  "https://github.com/<owner>/agent-standards/archive/refs/tags/v0.1.8.tar.gz" \
+  "https://github.com/<owner>/agent-standards/archive/refs/tags/v0.2.0.tar.gz" \
   | tar -xz --strip-components=3 -f - \
-    "agent-standards-v0.1.8/.standards"
+    "agent-standards-v0.2.0/.standards"
 ```
 
 ## 2. mise.toml
@@ -81,39 +81,43 @@ shellcheck       = "0.12.0"
 shfmt            = "3.15.0"
 ```
 
-### Mixed-language example
+### Single- and multi-language repositories
 
-For projects with multiple languages, keep the same `mise.toml` but adjust
-the `[tools]` section to include only the tools your project actually needs.
-The `pre-pr` task will auto-detect available tools and skip missing ones at
-runtime.
+Keep the consumer-owned `mise.toml` and `mise.lock` at the repository root.
+Use the task entrypoints above, but preserve and merge the project's existing
+tool and task configuration rather than replacing it. The payload is
+read-only; bootstrap never writes into a submodule. Pin only the language tools
+for languages actually present, in addition to the common gate tools.
 
-```toml
-# mise.toml — agent-standards tasks for a mixed Rust + Python project
+Project discovery traverses nested workspaces and skips vendored/build output
+directories. Run `mise run verify`, `mise run arch`, and `mise run test` from
+the repository root. Detected package roots are printed by each gate. Current
+automatic checks cover pnpm lockfiles and TypeScript projects, uv lockfiles
+and Ruff, Go modules, Cargo projects, Elixir Mix projects, and Gradle Kotlin
+projects. JavaScript test scripts run through the package manager indicated by
+the lockfile; Python test files use pytest; Go uses `go test ./...`; Rust uses
+`cargo test --locked`; Elixir uses `mix test`; and Kotlin uses the Gradle
+wrapper. Every detected project with a test suite runs; a missing runner or
+failed command is an error, not a successful skip.
 
-[tasks]
-# Same task definitions as above …
+Architecture checks execute dependency-cruiser for TypeScript, golangci-lint
+with depguard for Go, cargo-deny for Rust, import-linter for Python projects
+that configure it, Boundary for Elixir projects that configure it, and
+Konsist for Gradle projects that configure it. Adapt the supplied language
+config to the repository's actual module paths and layer boundaries. A config
+file's presence alone is not evidence that a rule executes; verify the native
+tool and project-specific config in CI.
 
-[tools]
-ast-grep         = "0.51.4"
-betterleaks      = "2.0.3"
-fd               = "10.5.2"
-cargo-deny       = "0.22.3"
-lychee           = "0.24.2"
-npm:markdownlint-cli2  = "0.25.0"
-npm:oxfmt                = "0.85.0"
-pipx             = "latest"
-uv               = "0.14.0"
-pipx:import-linter   = "2.18"
-pre-commit       = "latest"
-ripgrep          = "16.0.0"
-shellcheck       = "0.12.0"
-shfmt            = "3.15.0"
-```
+The shared gate currently enforces forbidden path segments, but it does not
+yet calculate universal fan-in or dependency-graph exceptions across all six
+languages. Keep those invariants in native architecture tests until a
+language-neutral graph evaluator is available.
 
-> **Note:** `golangci-lint`, `dependency-cruiser`, and `import-linter` are
-> omitted here because this project has no Go or TypeScript code. The verify
-> script checks for each tool with `require_tool` and skips it if absent.
+The shared gates currently validate pnpm and uv lockfiles; other ecosystems
+use their native locked test/dependency commands where available. Do not copy
+or overwrite the consumer's root lockfiles. If a language-specific workspace
+layout needs a different root or command, configure its native task in the
+consumer mise.toml and keep it represented in CI.
 
 ## 3. Install language-specific config files
 
@@ -215,7 +219,7 @@ This orchestrates:
 1. **Git hygiene** — clean working tree, linear history check
 2. **pr-contract** — Conventional Commits title validation
 3. **verify** — format, lint, type checks, architecture policy, doc drift
-4. **test** — shuffled unit/property tests with seed
+4. **test** — detected language suites, with no automatic retries
 5. **verify-int** — integration tests (conditional, requires Docker)
 6. **agent-guard** — versioned JSON + Markdown receipt of anti-pattern scans
 7. **Evidence block** — assembled for PR body
@@ -231,7 +235,7 @@ This orchestrates:
 | `guard`              | Anti-pattern + secret/PII scans                          |
 | `docs`               | markdownlint, lychee offline, ADR link checks            |
 | `diag`               | Redacted diagnostics bundle                              |
-| `test`               | Shuffled unit/property tests with seed                   |
+| `test`               | Detected language suites, with no automatic retries      |
 | `agent-guard`        | Versioned JSON + Markdown receipt                        |
 | `skills`             | Install/verify foundation skills                         |
 | `pre-pr`             | Full PR gate (orchestrates all above)                    |
@@ -260,9 +264,9 @@ mise run pre-pr
 
 ## 5. Skills
 
-Core reusable skills live in `.standards/skills/`. Consumers should vendor
-them to their own `.agents/skills/` directory so that agent tooling can
-discover and load them.
+Core reusable skills live in `.standards/skills/`. `mise run bootstrap`
+installs them into `.agents/skills/` without replacing consumer-owned skills.
+Consumers can also vendor them manually:
 
 ```bash
 mkdir -p .agents/skills

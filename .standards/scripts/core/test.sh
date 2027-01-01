@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# test - Shuffled unit/property tests, prints seed, no retries
+# test - Run every detected language test command without automatic retries.
 
 set -euo pipefail
 
@@ -12,15 +12,19 @@ if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
 fi
 # shellcheck source=/dev/null
 . "$PAYLOAD_ROOT/scripts/lib/output.sh"
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/projects.sh"
 
 ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) )"
 
 require_tool rg "test detects test runners with ripgrep"
 
-echo "=== test: shuffled unit/property tests ==="
+echo "=== test: detected language test suites ==="
+suite_count=0
 
 if [ -d "$ROOT_DIR/tests/scripts" ]; then
 	require_tool bats "test runs shell regression tests with BATS"
+	suite_count=$((suite_count + 1))
 	echo "-> Running shell tests with BATS..."
 	test_out=$(mktemp)
 	if bats --recursive "$ROOT_DIR/tests/scripts" >"$test_out" 2>&1; then
@@ -36,6 +40,7 @@ if [ -d "$ROOT_DIR/tests/scripts" ]; then
 fi
 
 if [ -f "$ROOT_DIR/tests/consumer-smoke.sh" ]; then
+	suite_count=$((suite_count + 1))
 	echo "-> Running consumer smoke test (tests/consumer-smoke.sh)..."
 	consumer_out=$(mktemp)
 	if ! bash "$ROOT_DIR/tests/consumer-smoke.sh" >"$consumer_out" 2>&1; then
@@ -48,60 +53,83 @@ if [ -f "$ROOT_DIR/tests/consumer-smoke.sh" ]; then
 	echo "consumer-smoke: PASSED"
 fi
 
-if [ -f "$ROOT_DIR/pyproject.toml" ] && command -v python &>/dev/null; then
-	echo "-> Running Python tests with pytest (shuffled, seed printed, no retries)..."
-	SEED=$(python -c "import random, sys; random.seed(); print(random.getrandbits(64))" 2>/dev/null)
-	TEST_SEED="$SEED"
-	test_out=$(mktemp)
-	if PYTHONHASHSEED="$SEED" python -m pytest --shuffle=random --random-seed="$SEED" -x --tb=short >"$test_out" 2>&1; then
-		echo "Tests passed"
-	else
-		echo "Tests failed"
-		show_trimmed_file "$test_out"
-		rm -f "$test_out"
-		echo "TEST_SEED=$SEED"
-		exit 1
+while IFS= read -r -d '' manifest; do
+	project_dir="$(dirname "$manifest")"
+	if [ -d "$project_dir/tests" ] || find "$project_dir" -maxdepth 2 -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit | grep -q .; then
+		require_tool python "test runs detected Python suites with pytest"
+		suite_count=$((suite_count + 1))
+		echo "-> Running Python tests in ${project_dir#"$ROOT_DIR"/}..."
+		if ! (cd "$project_dir" && python -m pytest -x --tb=short); then
+			echo "Python tests failed in $project_dir"
+			exit 1
+		fi
 	fi
-	rm -f "$test_out"
-	echo "TEST_SEED=$SEED"
+done < <(find_project_files "$ROOT_DIR" pyproject.toml)
 
-elif [ -f "$ROOT_DIR/package.json" ] && rg -q '"jest"' "$ROOT_DIR/package.json" 2>/dev/null; then
-	echo "-> Running Node.js tests with Jest (shuffled, no retries)..."
-	SEED=$(python -c "import random, sys; random.seed(); print(random.getrandbits(64))" 2>/dev/null)
-	test_out=$(mktemp)
-	if TEST_SEED="$SEED" npx jest --shuffle=random --random-seed="$SEED" -x --tb=short >"$test_out" 2>&1; then
-		echo "Tests passed"
-	else
-		echo "Tests failed"
-		show_trimmed_file "$test_out"
-		rm -f "$test_out"
-		echo "TEST_SEED=$SEED"
-		exit 1
+while IFS= read -r -d '' manifest; do
+	project_dir="$(dirname "$manifest")"
+	if has_node_test_script "$manifest"; then
+		package_manager="$(node_package_manager "$project_dir" "$ROOT_DIR")" || {
+			echo "FATAL: $manifest declares a test script but no supported lockfile was found"
+			exit 1
+		}
+		require_tool "$package_manager" "test runs JavaScript/TypeScript tests declared in $manifest"
+		suite_count=$((suite_count + 1))
+		echo "-> Running $package_manager test in ${project_dir#"$ROOT_DIR"/}..."
+		if ! (cd "$project_dir" && "$package_manager" run test); then
+			echo "JavaScript/TypeScript tests failed in $project_dir"
+			exit 1
+		fi
 	fi
-	rm -f "$test_out"
-	echo "TEST_SEED=$SEED"
+done < <(find_project_files "$ROOT_DIR" package.json)
 
-elif [ -f "$ROOT_DIR/Cargo.toml" ] && command -v cargo &>/dev/null; then
-	echo "-> Running Rust tests with cargo test..."
-	PROJECT_HASH=$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo "unknown")
-	TEST_SEED="${PROJECT_HASH}"
-	test_out=$(mktemp)
-	if cargo test --test '*' -- --test-threads=1 >"$test_out" 2>&1; then
-		echo "Tests passed (seed: $TEST_SEED)"
-	else
-		echo "Tests failed"
-		show_trimmed_file "$test_out"
-		rm -f "$test_out"
+while IFS= read -r -d '' manifest; do
+	project_dir="$(dirname "$manifest")"
+	require_tool go "test runs Go modules"
+	suite_count=$((suite_count + 1))
+	echo "-> Running Go tests in ${project_dir#"$ROOT_DIR"/}..."
+	if ! (cd "$project_dir" && go test ./...); then
+		echo "Go tests failed in $project_dir"
 		exit 1
 	fi
-	rm -f "$test_out"
+done < <(find_project_files "$ROOT_DIR" go.mod)
 
-else
-	if [ ! -d "$ROOT_DIR/tests/scripts" ] && [ ! -f "$ROOT_DIR/tests/consumer-smoke.sh" ]; then
-		echo "FATAL: no test suite found (expected tests/scripts, tests/consumer-smoke.sh, or a supported language test project)"
+while IFS= read -r -d '' manifest; do
+	project_dir="$(dirname "$manifest")"
+	require_tool cargo "test runs Rust workspaces"
+	suite_count=$((suite_count + 1))
+	echo "-> Running Rust tests in ${project_dir#"$ROOT_DIR"/}..."
+	if ! (cd "$project_dir" && cargo test --locked); then
+		echo "Rust tests failed in $project_dir"
 		exit 1
 	fi
-	echo "! No recognized language-specific test runner (pytest/jest/cargo) found"
+done < <(find_project_files "$ROOT_DIR" Cargo.toml)
+
+while IFS= read -r -d '' manifest; do
+	project_dir="$(dirname "$manifest")"
+	require_tool mix "test runs Elixir projects"
+	suite_count=$((suite_count + 1))
+	echo "-> Running Elixir tests in ${project_dir#"$ROOT_DIR"/}..."
+	if ! (cd "$project_dir" && mix test); then
+		echo "Elixir tests failed in $project_dir"
+		exit 1
+	fi
+done < <(find_project_files "$ROOT_DIR" mix.exs)
+
+while IFS= read -r -d '' wrapper; do
+	project_dir="$(dirname "$wrapper")"
+	require_tool java "test runs Kotlin/Gradle projects"
+	suite_count=$((suite_count + 1))
+	echo "-> Running Gradle tests in ${project_dir#"$ROOT_DIR"/}..."
+	if ! (cd "$project_dir" && ./gradlew test --no-daemon); then
+		echo "Gradle tests failed in $project_dir"
+		exit 1
+	fi
+done < <(find_project_files "$ROOT_DIR" gradlew)
+
+if [ "$suite_count" -eq 0 ]; then
+	echo "FATAL: no test suite found (expected tests/scripts, consumer smoke, or a supported language project)"
+	exit 1
 fi
 
 echo "=== test: complete ==="

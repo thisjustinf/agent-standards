@@ -1,21 +1,11 @@
 #!/usr/bin/env bash
 
-# arch - Run architecture policy checks against the standards payload
+# arch - Run architecture policy checks against every detected project.
 
 set -euo pipefail
 
-# Standards dir can be .standards/ (consumer payload) or ./standards/ (repo root payload)
-
-if [ -d ".standards" ]; then
-	STANDARDS_DIR=".standards"
-elif [ -d "standards" ]; then
-	STANDARDS_DIR="standards"
-else
-	STANDARDS_DIR="${STANDARDS_DIR:-standards}"
-fi
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/.." && pwd) )"
+ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/../../.." && pwd) )"
 SCRIPT_REAL="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
 PAYLOAD_ROOT="$(cd "$(dirname "$SCRIPT_REAL")/../.." && pwd)"
 if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
@@ -24,140 +14,115 @@ if [ ! -f "$PAYLOAD_ROOT/scripts/lib/output.sh" ]; then
 fi
 # shellcheck source=/dev/null
 . "$PAYLOAD_ROOT/scripts/lib/output.sh"
+# shellcheck source=/dev/null
+. "$PAYLOAD_ROOT/scripts/lib/projects.sh"
+
+if [ -z "${STANDARDS_DIR:-}" ]; then
+	if [ -d "$ROOT_DIR/.standards/arch" ]; then
+		STANDARDS_DIR="$ROOT_DIR/.standards"
+	else
+		STANDARDS_DIR="$ROOT_DIR/standards"
+	fi
+fi
+STANDARDS_DIR="$(cd "$STANDARDS_DIR" && pwd)"
 
 echo "=== arch: policy checks ==="
-require_tool fd "arch uses fd to detect language sources"
-require_tool rg "arch uses ripgrep to read policy"
-
-# Core policy validation
+require_tool rg "arch reads policy and detects configured projects"
 
 if [ ! -f "$STANDARDS_DIR/arch/policy.toml" ]; then
 	echo "FATAL: $STANDARDS_DIR/arch/policy.toml missing"
 	exit 1
 fi
 
-# Read key policy settings
-
 FORBIDDEN_SEGMENTS=$(rg -i '^forbidden_segments[[:space:]]*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " []\"'" || echo "")
-FAN_IN_LIMIT=$(rg -i '^fan_in_limit[[:space:]]*=' "$STANDARDS_DIR/arch/policy.toml" | sed 's/.*=//' | tr -d " \"'" || echo "8")
-
 echo "Forbidden segments: $FORBIDDEN_SEGMENTS"
-echo "Fan-in limit: $FAN_IN_LIMIT"
 
-# --- Per-language adapter checks ---
-
-# TypeScript: dependency-cruiser
-
-if [ -f "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" ]; then
-	echo "-> Running dependency-cruiser TS checks..."
-	TS_SOURCES=$(fd --type f --extension ts --extension tsx --exclude node_modules --exclude .git --exclude .standards . "$ROOT_DIR" 2>/dev/null | head -n 1 || true)
-	if [ -f "$ROOT_DIR/tsconfig.json" ] || [ -n "$TS_SOURCES" ]; then
-		if ! command -v depcruise &>/dev/null; then
-			echo "FATAL: depcruise not installed but TypeScript sources present (pinned via mise [tools])"
-			exit 1
-		fi
-		DEPCRUISE_RESULT=$(depcruise --config "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" "$ROOT_DIR" 2>&1) && depcruise_status=0 || depcruise_status=$?
-		if [ "$depcruise_status" -eq 0 ]; then
-			echo "dependency-cruiser: OK"
-		else
-			echo "dependency-cruiser: violations detected"
-			trim_text "$DEPCRUISE_RESULT"
-			exit 1
-		fi
-	else
-		echo "  No TypeScript project in this repo; skipping TS adapter execution"
+IFS=',' read -r -a forbidden_segments <<<"$FORBIDDEN_SEGMENTS"
+for segment in "${forbidden_segments[@]}"; do
+	[ -n "$segment" ] || continue
+	if forbidden_path=$(find "$ROOT_DIR" \
+		\( -type d \( -name .git -o -name .standards -o -name node_modules -o -name vendor -o -name target -o -name dist -o -name build -o -name .venv -o -name deps -o -name _build \) -prune \) -o \
+		\( -type d -iname "$segment" -print -quit \) | head -n 1) && [ -n "$forbidden_path" ]; then
+		echo "FATAL: forbidden package/path segment '$segment' at ${forbidden_path#"$ROOT_DIR"/}; rename it or change the policy through ADR review"
+		exit 1
 	fi
-else
-	echo "! No dependency-cruiser config found; skipping TS arch checks"
-fi
+done
 
-# Python: import-linter
-
-if [ -f "$STANDARDS_DIR/configs/python/import-linter.toml" ]; then
-	echo "-> Running import-linter Python checks..."
-	if [ -f "$ROOT_DIR/pyproject.toml" ]; then
-		if ! command -v lint-imports &>/dev/null; then
-			echo "FATAL: lint-imports not installed but pyproject.toml present (pinned via mise [tools])"
-			exit 1
-		fi
-		IMPORT_LINTER_RESULT=$(cd "$ROOT_DIR" && lint-imports 2>&1) && import_linter_status=0 || import_linter_status=$?
-		if [ "$import_linter_status" -eq 0 ]; then
-			echo "import-linter: OK"
-		else
-			echo "import-linter: violations detected"
-			trim_text "$IMPORT_LINTER_RESULT"
-			exit 1
-		fi
-	else
-		echo "  No pyproject.toml in this repo; skipping Python adapter execution"
+# TypeScript projects are rooted at their tsconfig, not necessarily repository root.
+while IFS= read -r -d '' tsconfig; do
+	project_dir="$(dirname "$tsconfig")"
+	[ -d "$project_dir/src" ] || continue
+	require_tool depcruise "arch checks TypeScript dependency boundaries"
+	echo "-> Running dependency-cruiser in ${project_dir#"$ROOT_DIR"/}..."
+	if ! (cd "$project_dir" && depcruise --config "$STANDARDS_DIR/configs/ts/dependency-cruiser.js" src); then
+		echo "TypeScript architecture checks failed in $project_dir"
+		exit 1
 	fi
-else
-	echo "! No import-linter config found; skipping Python arch checks"
-fi
+done < <(find_project_files "$ROOT_DIR" tsconfig.json)
 
-# Go: depguard
-
-if [ -f "$STANDARDS_DIR/configs/go/depguard.yaml" ]; then
-	echo "-> Running Go depguard checks..."
-	if [ -f "$ROOT_DIR/go.mod" ]; then
-		if ! command -v golangci-lint &>/dev/null; then
-			echo "FATAL: golangci-lint not installed but go.mod present (pinned via mise [tools])"
+# Python projects opt in by declaring import-linter configuration in pyproject.toml
+# or by providing a root .importlinter file.
+while IFS= read -r -d '' pyproject; do
+	project_dir="$(dirname "$pyproject")"
+	if [ -f "$project_dir/.importlinter" ] || rg -q '^\[tool\.importlinter\]' "$pyproject"; then
+		require_tool lint-imports "arch checks configured Python import boundaries"
+		echo "-> Running import-linter in ${project_dir#"$ROOT_DIR"/}..."
+		if ! (cd "$project_dir" && lint-imports); then
+			echo "Python architecture checks failed in $project_dir"
 			exit 1
 		fi
-		echo "  golangci-lint available; depguard YAML covered inside golangci-lint"
-	else
-		echo "  No go.mod in this repo; skipping Go adapter execution"
 	fi
-else
-	echo "! No Go depguard config found; skipping Go arch checks"
-fi
+done < <(find_project_files "$ROOT_DIR" pyproject.toml)
 
-# Rust: cargo-deny
-
-if [ -f "$STANDARDS_DIR/configs/rust/deny.toml" ]; then
-	echo "-> Running Rust cargo-deny checks..."
-	if [ -f "$ROOT_DIR/Cargo.toml" ]; then
-		if ! command -v cargo-deny &>/dev/null; then
-			echo "FATAL: cargo-deny not installed but Cargo.toml present (pinned via mise [tools])"
-			exit 1
-		fi
-		CARGO_DENY_RESULT=$(cd "$ROOT_DIR" && cargo deny check --config "$STANDARDS_DIR/configs/rust/deny.toml" 2>&1) && cargo_deny_status=0 || cargo_deny_status=$?
-		if [ "$cargo_deny_status" -eq 0 ]; then
-			echo "cargo-deny: OK"
-		else
-			echo "cargo-deny: violations detected"
-			trim_text "$CARGO_DENY_RESULT"
-			exit 1
-		fi
-	else
-		echo "  No Cargo.toml in this repo; skipping Rust adapter execution"
+# Go depguard is executed with the reusable baseline config. Consumers may
+# supply a merged golangci-lint config via STANDARDS_GO_LINT_CONFIG.
+while IFS= read -r -d '' go_mod; do
+	project_dir="$(dirname "$go_mod")"
+	require_tool golangci-lint "arch runs the standards Go depguard adapter"
+	go_lint_config="${STANDARDS_GO_LINT_CONFIG:-$STANDARDS_DIR/configs/go/depguard.yaml}"
+	echo "-> Running Go architecture checks in ${project_dir#"$ROOT_DIR"/}..."
+	if ! (cd "$project_dir" && golangci-lint run --config "$go_lint_config" ./...); then
+		echo "Go architecture checks failed in $project_dir"
+		exit 1
 	fi
-else
-	echo "! No Rust cargo-deny config found; skipping Rust arch checks"
-fi
+done < <(find_project_files "$ROOT_DIR" go.mod)
 
-# Kotlin: konsist
+# Rust dependency policy.
+while IFS= read -r -d '' cargo_manifest; do
+	project_dir="$(dirname "$cargo_manifest")"
+	require_tool cargo-deny "arch checks Rust dependency policy"
+	echo "-> Running cargo-deny in ${project_dir#"$ROOT_DIR"/}..."
+	if ! (cd "$project_dir" && cargo deny check --config "$STANDARDS_DIR/configs/rust/deny.toml"); then
+		echo "Rust dependency policy failed in $project_dir"
+		exit 1
+	fi
+done < <(find_project_files "$ROOT_DIR" Cargo.toml)
 
-if [ -f "$STANDARDS_DIR/configs/kotlin/konsist.json" ]; then
-	echo "-> Running Kotlin konsist checks..."
-	echo "  konsist JSON config present; see .standards/configs/kotlin/konsist.json"
+# Boundary enforces architecture constraints at Elixir compile time.
+while IFS= read -r -d '' mix_file; do
+	project_dir="$(dirname "$mix_file")"
+	if [ -f "$project_dir/config/boundary.exs" ]; then
+		require_tool mix "arch executes configured Elixir Boundary checks"
+		echo "-> Running Boundary compile checks in ${project_dir#"$ROOT_DIR"/}..."
+		if ! (cd "$project_dir" && mix compile --warnings-as-errors); then
+			echo "Elixir architecture checks failed in $project_dir"
+			exit 1
+		fi
+	fi
+done < <(find_project_files "$ROOT_DIR" mix.exs)
 
-# konsist is a JVM/KMP tool; note its presence for review
+# Konsist runs as a Gradle task when the project declares the plugin and has
+# the standard Gradle wrapper.
+while IFS= read -r -d '' gradle_file; do
+	project_dir="$(dirname "$gradle_file")"
+	if [ -f "$project_dir/gradlew" ] && rg -qi 'konsist' "$gradle_file"; then
+		require_tool java "arch runs Kotlin Konsist checks"
+		echo "-> Running Konsist in ${project_dir#"$ROOT_DIR"/}..."
+		if ! (cd "$project_dir" && ./gradlew konsistCheck --no-daemon); then
+			echo "Kotlin architecture checks failed in $project_dir"
+			exit 1
+		fi
+	fi
+done < <(find_project_files "$ROOT_DIR" build.gradle.kts)
 
-else
-	echo "! No Kotlin konsist config found; skipping Kotlin arch checks"
-fi
-
-# Elixir: boundary
-
-if [ -f "$STANDARDS_DIR/configs/elixir/boundary.exs" ]; then
-	echo "-> Running Elixir boundary checks..."
-	echo "  boundary.exs config present; see .standards/configs/elixir/boundary.exs"
-
-# Boundary is a Mix compiler; note its presence for review
-
-else
-	echo "! No Elixir boundary config found; skipping Elixir arch checks"
-fi
-
-echo "=== arch: all policy checks passed ==="
+echo "=== arch: all configured architecture checks passed ==="

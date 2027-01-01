@@ -20,15 +20,18 @@ Create ADRs that follow the project's architecture documentation standards, ensu
 ## Workflow
 
 1. Run `adr-author` skill to scaffold a new ADR
-2. Follow the template to document the context, decision, and consequences
-3. Validate the ADR against repository conventions
-4. Place in `docs/adr/` directory
+2. Select the next four-digit number after the highest existing ADR
+3. Follow the template and fill in scope, context, decision, and consequences
+4. Validate the ADR against repository conventions
+5. Place in `docs/adr/` directory
 
 ## Conventions
 
-- ADR filenames use kebab-case: `NNN-<short-description>.md`
-- Each ADR includes: status, context, decision, consequences
-- ADRs must be cross-referenced in the index
+- ADR filenames use four-digit monotonic numbering and kebab-case:
+  `NNNN-<short-description>.md`
+- Each ADR includes status, scope, context, decision, and consequences.
+- Supersession references use the full ADR filename stem and must be
+  reciprocal in the superseded ADR.
 - Architecture exceptions require explicit justification
 
 ## Verification
