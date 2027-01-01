@@ -2,6 +2,10 @@
 
 ## Status: Accepted
 
+## Scope
+
+Release automation, versioning, and generated changelog.
+
 ## Context
 
 This project previously used `standard-version` (local Node.js dependency) for
@@ -91,3 +95,11 @@ driven by the `googleapis/release-please-action` GitHub Action.
 
 **Related**: ADR 0001 (trunk-based delivery), `AGENTS.md` section on workflow,
 `REVIEW.md` merge lifecycle
+
+## Supersedes
+
+none
+
+## Superseded by
+
+none

@@ -63,3 +63,19 @@ setup() {
 	run bash -c "grep -q 'checks_run' '$AGENT_GUARD_SH'"
 	[ "$status" -eq 0 ]
 }
+
+@test "agent-guard.sh: receipt reports untracked files and only supplied checks" {
+	local fixture
+	fixture="$(mktemp -d)"
+	git -C "$fixture" init -q
+	printf 'fixture\n' >"$fixture/new-file.txt"
+	run env \
+		GIT_DIR="$fixture/.git" \
+		GIT_WORK_TREE="$fixture" \
+		STANDARDS_CHECKS_RUN="verify,test" \
+		bash "$AGENT_GUARD_SH"
+	[ "$status" -eq 0 ]
+	[ "$(jq -r '.touched_files[0]' "$fixture/.agent-receipts/receipt.json")" = "new-file.txt" ]
+	[ "$(jq -r '.checks_run | join(",")' "$fixture/.agent-receipts/receipt.json")" = "verify,test" ]
+	rm -rf "$fixture"
+}

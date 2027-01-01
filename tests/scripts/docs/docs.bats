@@ -59,12 +59,12 @@ setup() {
 }
 
 @test "docs.sh: checks ADR supersession links" {
-	run bash -c "grep -q 'supersedes' '$DOCS_SH'"
+	run bash -c "grep -q 'adr-check.sh' '$DOCS_SH'"
 	[ "$status" -eq 0 ]
 }
 
 @test "docs.sh: checks ADR superseded-by links" {
-	run bash -c "grep -q 'superseded by' '$DOCS_SH'"
+	run bash -c "grep -q '## Superseded by' '$REPO_ROOT/.standards/scripts/docs/adr-check.sh'"
 	[ "$status" -eq 0 ]
 }
 

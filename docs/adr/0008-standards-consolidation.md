@@ -2,6 +2,10 @@
 
 ## Status: Proposed
 
+## Scope
+
+Standards payload contents, skill metadata, and internal evaluations.
+
 ## Context
 
 This repository previously maintained two divergent directories:
@@ -82,8 +86,13 @@ tags: [tag1, tag2]
 - [x] Update `tests/consumer-smoke.sh` if it references `standards/` paths
 - [x] Push and merge
 
-**Supersedes**: none
-**Superseded by**: none
+## Supersedes
+
+none
+
+## Superseded by
+
+none
 
 **Related**: ADR 0002 (standards payload and pinning), ADR 0005
 (language-neutral architecture policy)

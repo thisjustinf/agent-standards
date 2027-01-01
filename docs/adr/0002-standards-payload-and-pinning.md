@@ -2,6 +2,10 @@
 
 ## Status: Accepted
 
+## Scope
+
+Standards payload distribution and consumer repository setup.
+
 ## Context
 
 This repository (`agent-standards`) is the versioned, fail-closed baseline that
@@ -29,3 +33,11 @@ inherited via `.standards/` submodule or pinned sync.
 
 **Related**: `mise.toml`, `.standards/`, `scripts/core/verify.sh`,
 `scripts/bootstrap/bootstrap.sh`
+
+## Supersedes
+
+none
+
+## Superseded by
+
+none

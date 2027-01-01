@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$BATS_TEST_FILENAME")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 TEST_SH="$REPO_ROOT/.standards/scripts/core/test.sh"
+PROJECTS_SH="$REPO_ROOT/.standards/scripts/lib/projects.sh"
 TEST_FIXTURE=""
 
 setup() {
@@ -55,23 +56,74 @@ BATS
 	[ "$status" -eq 0 ]
 }
 
-@test "test.sh: runs pytest with shuffle when pyproject.toml exists" {
-	run bash -c "grep -q 'pytest' '$TEST_SH' && grep -q 'random-seed' '$TEST_SH'"
+@test "test.sh: runs pytest for Python projects with test files" {
+	run bash -c "grep -q 'pytest' '$TEST_SH'"
 	[ "$status" -eq 0 ]
 }
 
-@test "test.sh: runs Jest with shuffle when package.json has jest" {
-	run bash -c "grep -q 'jest' '$TEST_SH' && grep -q 'shuffle' '$TEST_SH'"
+@test "test.sh: runs configured JavaScript test scripts with the detected package manager" {
+	run bash -c "grep -q 'node_package_manager' '$TEST_SH' && grep -q 'run test' '$TEST_SH'"
 	[ "$status" -eq 0 ]
+}
+
+@test "project discovery handles paths with spaces without requiring sort -z" {
+	TEST_FIXTURE="$(mktemp -d)"
+	mkdir -p "$TEST_FIXTURE/bin" "$TEST_FIXTURE/project with spaces"
+	printf '{}\n' >"$TEST_FIXTURE/project with spaces/package.json"
+	cat >"$TEST_FIXTURE/bin/sort" <<'SORT'
+#!/usr/bin/env bash
+echo "unexpected sort invocation" >&2
+exit 127
+SORT
+	chmod +x "$TEST_FIXTURE/bin/sort"
+
+	run env \
+		PATH="$TEST_FIXTURE/bin:$PATH" \
+		bash -c '
+			source "$1"
+			while IFS= read -r -d "" file; do
+				printf "%s\n" "$file"
+			done < <(find_project_files "$2" package.json)
+		' _ "$PROJECTS_SH" "$TEST_FIXTURE"
+	[ "$status" -eq 0 ]
+	[ "$output" = "$TEST_FIXTURE/project with spaces/package.json" ]
+}
+
+@test "test.sh: discovers and runs nested Go and pnpm workspace tests" {
+	TEST_FIXTURE="$(mktemp -d)"
+	mkdir -p "$TEST_FIXTURE/web" "$TEST_FIXTURE/bin"
+	git -C "$TEST_FIXTURE" init -q
+	printf 'module example.test/controlplane\n\ngo 1.23\n' >"$TEST_FIXTURE/go.mod"
+	printf 'lockfileVersion: 9\n' >"$TEST_FIXTURE/web/pnpm-lock.yaml"
+	cat >"$TEST_FIXTURE/web/package.json" <<'JSON'
+{
+  "name": "operator-console",
+  "scripts": {
+    "test": "vitest run"
+  }
+}
+JSON
+	for command_name in go pnpm; do
+		cat >"$TEST_FIXTURE/bin/$command_name" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s|%s\n' "$PWD" "$*" >>"$COMMAND_LOG"
+MOCK
+		chmod +x "$TEST_FIXTURE/bin/$command_name"
+	done
+
+	run env \
+		GIT_DIR="$TEST_FIXTURE/.git" \
+		GIT_WORK_TREE="$TEST_FIXTURE" \
+		PATH="$TEST_FIXTURE/bin:$PATH" \
+		COMMAND_LOG="$TEST_FIXTURE/commands.log" \
+		bash "$TEST_SH"
+	[ "$status" -eq 0 ]
+	grep -Fq "$TEST_FIXTURE|test ./..." "$TEST_FIXTURE/commands.log"
+	grep -Fq "$TEST_FIXTURE/web|run test" "$TEST_FIXTURE/commands.log"
 }
 
 @test "test.sh: runs cargo test for Rust projects" {
 	run bash -c "grep -q 'cargo test' '$TEST_SH'"
-	[ "$status" -eq 0 ]
-}
-
-@test "test.sh: prints TEST_SEED for reproducibility" {
-	run bash -c "grep -q 'TEST_SEED' '$TEST_SH'"
 	[ "$status" -eq 0 ]
 }
 

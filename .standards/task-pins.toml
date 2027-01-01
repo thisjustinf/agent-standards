@@ -19,6 +19,6 @@
 # standards-selftest - Prove policy holds for current state
 # pr-contract  - Conventional Commits title validation
 # repo-audit   - Linear main history, signed tag verification
-# test         - Shuffled unit/property tests with seed print
+# test         - Detected language test suites, no automatic retries
 # agent-guard  - Versioned JSON + Markdown receipt
 # skills       - Install/verify foundation + pstack skills

@@ -2,6 +2,10 @@
 
 ## Status: Accepted
 
+## Scope
+
+Repository workflow and pull-request delivery.
+
 ## Context
 
 This repository uses trunk-based development with a single long-lived `main`
@@ -22,3 +26,11 @@ pattern `<type>/<slice-or-adr>-<short-slug>`.
 - **Bad**: Requires discipline on branch naming; stale branches need rebase
 
 **Related**: `AGENTS.md` section on workflow, `REVIEW.md` merge lifecycle
+
+## Supersedes
+
+none
+
+## Superseded by
+
+none

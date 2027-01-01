@@ -117,12 +117,13 @@ echo "verify: PASSED."
 
 # --- 4. mise run test ---
 
-echo "-> mise run test (shuffled, prints seed, no retries)"
+echo "-> mise run test (detected language suites, no automatic retries)"
 if ! mise run test; then
 	echo "test failed - cannot open PR"
 	exit 1
 fi
-echo "test: PASSED (seed captured)."
+echo "test: PASSED."
+STANDARDS_CHECKS_RUN="verify,test"
 
 # --- 5. Conditional verify-int ---
 
@@ -142,6 +143,7 @@ if [ "$CHANGED_INTEGRATION" -gt 0 ]; then
 		exit 1
 	fi
 	echo "verify-int: PASSED."
+	STANDARDS_CHECKS_RUN+=",verify-int"
 else
 	echo "  No integration paths touched; verify-int not required (recorded as 'not required: paths untouched')."
 fi
@@ -149,6 +151,8 @@ fi
 # --- 6. agent-guard ---
 
 echo "-> agent-guard receipt"
+STANDARDS_CHECKS_RUN+=",agent-guard"
+export STANDARDS_CHECKS_RUN
 if ! bash "$SCRIPT_DIR/agent-guard.sh"; then
 	echo "agent-guard failed"
 	exit 1
@@ -187,7 +191,7 @@ EVIDENCE=$(
 | Base commit | \`$BASE\` |
 | Changed files | $CHANGED_COUNT |
 | verify | PASS |
-| test | PASS (seed captured) |
+| test | PASS |
 | verify-int | $VERIFY_INT_RESULT |
 | agent-guard | PASS (no suppressed rules) |
 | standards-selftest | $SELFTEST_RESULT |

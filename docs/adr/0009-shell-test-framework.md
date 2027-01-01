@@ -2,6 +2,10 @@
 
 ## Status: Accepted
 
+## Scope
+
+Shell regression test framework and CI invocation.
+
 ## Context
 
 This repository uses shell scripts extensively for governance, verification, and
@@ -58,7 +62,12 @@ We need a lightweight, dependency-free test framework for shell scripts that:
 - [x] Document BATS usage in AGENTS.md and CONTRIBUTING.md
 - [x] Integrate `tests/scripts/` into `mise run test`
 
-**Supersedes**: none
-**Superseded by**: none
+## Supersedes
+
+none
+
+## Superseded by
+
+none
 
 **Related**: ADR 0007 (release tooling), ADR 0004 (fail-closed no weakening)

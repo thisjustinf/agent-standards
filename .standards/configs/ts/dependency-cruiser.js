@@ -21,7 +21,7 @@ module.exports = {
     {
       name: 'no-cross-layer-imports',
       severity: 'error',
-      from: { path: '^src/(domains|features)/[^/]+$' },
+      from: { path: '^src/(domains|features)/' },
       to: { path: '^src/(infrastructure|adapters|external)/' },
     },
     // No barrel re-exports that hide cycles
