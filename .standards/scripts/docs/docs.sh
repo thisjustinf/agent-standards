@@ -56,28 +56,28 @@ if [ "${#md_files[@]}" -eq 0 ]; then
 	echo "! docs: no tracked .md files found; skipping format/lint"
 else
 	echo "-> oxfmt on tracked .md files"
-	oxfmt_files=()
+	checked_md_files=()
 	for f in "${md_files[@]}"; do
 		if [ "$f" = "CHANGELOG.md" ]; then
-			echo "  Excluding generated CHANGELOG.md from oxfmt (still markdownlint-checked)"
+			echo "  Excluding generated CHANGELOG.md from oxfmt and markdownlint (still link-checked)"
 			continue
 		fi
-		oxfmt_files+=("$f")
+		checked_md_files+=("$f")
 	done
 
-	if [ "${#oxfmt_files[@]}" -eq 0 ]; then
+	if [ "${#checked_md_files[@]}" -eq 0 ]; then
 		echo "oxfmt: no formatter-owned Markdown files found"
 	else
 		if [ "${STANDARDS_DOCS_FIX:-0}" = "1" ]; then
 			echo "  STANDARDS_DOCS_FIX=1: formatting formatter-owned Markdown files"
-			oxfmt_output="$(cd "$ROOT_DIR" && oxfmt --write "${oxfmt_files[@]}" 2>&1)" && oxfmt_status=0 || oxfmt_status=$?
+			oxfmt_output="$(cd "$ROOT_DIR" && oxfmt --write "${checked_md_files[@]}" 2>&1)" && oxfmt_status=0 || oxfmt_status=$?
 			if [ "$oxfmt_status" -ne 0 ]; then
 				echo "ERROR: oxfmt failed on tracked .md files"
 				trim_text "$oxfmt_output"
 				exit 1
 			fi
 		fi
-		oxfmt_output="$(cd "$ROOT_DIR" && oxfmt --check "${oxfmt_files[@]}" 2>&1)" && oxfmt_status=0 || oxfmt_status=$?
+		oxfmt_output="$(cd "$ROOT_DIR" && oxfmt --check "${checked_md_files[@]}" 2>&1)" && oxfmt_status=0 || oxfmt_status=$?
 		if [ "$oxfmt_status" -ne 0 ]; then
 			echo "ERROR: oxfmt formatting issues detected (fail-closed;"
 			echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
@@ -92,20 +92,24 @@ else
 		echo "FATAL: markdownlint-cli2 not installed; cannot run docs lint (run via mise)"
 		exit 1
 	fi
-	echo "-> markdownlint-cli2 on tracked .md files"
-	lint_args=()
-	if [ "${STANDARDS_DOCS_FIX:-0}" = "1" ]; then
-		lint_args+=(--fix)
-		echo "  STANDARDS_DOCS_FIX=1: auto-fixing tracked .md files"
-	fi
-	lint_output="$(cd "$ROOT_DIR" && markdownlint-cli2 "${lint_args[@]}" "${md_files[@]}" 2>&1)" && lint_status=0 || lint_status=$?
-	if [ "$lint_status" -ne 0 ]; then
-		echo "ERROR: markdownlint-cli2 issues detected (fail-closed;"
-		echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
-		trim_text "$lint_output"
-		exit 1
+	if [ "${#checked_md_files[@]}" -eq 0 ]; then
+		echo "markdownlint-cli2: no formatter-owned Markdown files found"
 	else
-		echo "markdownlint-cli2: OK"
+		echo "-> markdownlint-cli2 on tracked .md files"
+		lint_args=()
+		if [ "${STANDARDS_DOCS_FIX:-0}" = "1" ]; then
+			lint_args+=(--fix)
+			echo "  STANDARDS_DOCS_FIX=1: auto-fixing tracked .md files"
+		fi
+		lint_output="$(cd "$ROOT_DIR" && markdownlint-cli2 "${lint_args[@]}" "${checked_md_files[@]}" 2>&1)" && lint_status=0 || lint_status=$?
+		if [ "$lint_status" -ne 0 ]; then
+			echo "ERROR: markdownlint-cli2 issues detected (fail-closed;"
+			echo "  fix them or run STANDARDS_DOCS_FIX=1 mise run docs)"
+			trim_text "$lint_output"
+			exit 1
+		else
+			echo "markdownlint-cli2: OK"
+		fi
 	fi
 fi
 
