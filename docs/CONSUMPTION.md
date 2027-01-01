@@ -294,8 +294,9 @@ The main CI gate. It runs different jobs depending on the trigger:
 
 Key details:
 
-- Uses manual `git clone --no-checkout` instead of `actions/checkout` in
-  workflows to support SHA-256 object-format repos.
+- Uses token-authenticated `git clone --no-checkout` instead of
+  `actions/checkout` in workflows to support SHA-256 object-format repos,
+  including private repositories.
 - Installs mise via the official `mise.run` installer.
 - `pr-contract` reads the PR title and body from environment variables
   (`PR_TITLE`, `PR_BODY`) and validates against the template schema.
